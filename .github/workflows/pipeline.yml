@@ -71,7 +71,7 @@ jobs:
             probe5) python3 -I pipeline/probe5.py ;;
             probe6) python3 -I pipeline/probe6.py ;;
             retry) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90 --retry-manual; done ;;
-            prefetch) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90 --prefetch; done ;;
+            prefetch) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90 --prefetch --retry-pages; done ;;
             report) for d in $DEPTS; do python3 -I pipeline/run.py --report --dept "$d"; done ;;
             *) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90; done ;;
           esac

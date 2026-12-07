@@ -12,6 +12,7 @@ BAD_HOST = ("yespark", "parkopedia", "zenpark", "onepark", "facebook", "wikipedi
 
 
 KEY = re.compile(r"stationnement|parking|parcm|zone[- ]?(?:verte|bleue|orange|rouge)|horodateur|arr[eê]t[eé]", re.I)
+BROAD = re.compile(r"mobilit|d[eé]placement|circulation|voirie|transport|vie[- ]pratique|se[- ]garer|d[eé]marches|cadre[- ]de[- ]vie|ville[- ]pratique|infos[- ]pratiques|urbanisme", re.I)  # 停车内容常藏在这些栏目下：首页没有直接关键词链接时再多爬一层
 RAA = re.compile(r"recueil\s+des\s+actes|actes\s+administratifs|\braa\b|arr[eê]t[eé]s?\s+(?:municipaux|du\s+maire)|publication\s+des\s+actes", re.I)
 UA = "parkimo-pipeline/1.0 (+https://github.com/sdmj45/parkimo; open parking data research)"
 
@@ -75,6 +76,22 @@ def discover_site(c):
                     found[l] = {"url": l, "kind": "arrete" if l.lower().split("?")[0].endswith(".pdf") else "page", "title": t[:120]}
                     if not l.lower().split("?")[0].endswith(".pdf"): nxt.append(l)
         queue = nxt[:4]
+    if not found:  # 首页没有停车关键词链接：进“出行/交通/日常生活”类栏目再爬一层；首页是极小的跳转页时跟随其跳转目标
+        try:
+            import fetch
+            hl = site_links(home)
+            if not hl:
+                st0, ct0, d0 = fetch.get(home)
+                m = re.search(rb"(?:location(?:\.href)?\s*=|url=)\s*[\"']?([^\"'>\s;]+)", d0 or b"", re.I) if st0 == 200 and len(d0) < 800 else None
+                if m: hl = site_links(urllib.parse.urljoin(home, m.group(1).decode("utf-8", "ignore")))
+            sub = [l for l, t in hl if BROAD.search(urllib.parse.unquote(l) + " " + t) and host.split(".")[-2:] == urllib.parse.urlparse(l).netloc.replace("www.", "").split(".")[-2:]]
+            for u in list(dict.fromkeys(sub))[:5]:
+                if time.time() - t0 > 120: break
+                for l, t in site_links(u):
+                    h = urllib.parse.urlparse(l)
+                    if host.split(".")[-2:] != h.netloc.replace("www.", "").split(".")[-2:] or any(b in h.netloc for b in BAD_HOST): continue
+                    if KEY.search(urllib.parse.unquote(l) + " " + t): found.setdefault(l, {"url": l, "kind": "arrete" if l.lower().split("?")[0].endswith(".pdf") else "page", "title": t[:120]})
+        except Exception: pass
     if not found:  # 首页爬不到（脚本渲染的菜单等）：回退读 sitemap.xml，按同一关键词挑地址
         try:
             import fetch
