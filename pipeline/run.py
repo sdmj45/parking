@@ -11,6 +11,7 @@ import cf, communes, discover, fetch, parse, extract, crosscheck, osm, publish
 from llm import LLM, QuotaExhausted
 
 MAX_DOCS, MAX_CHUNKS, MAX_TRIES = 8, 12, 3
+PREFETCH = False  # --prefetch：只做发现和抓取（不调模型、不耗额度），把提取留给有额度的日子
 
 
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -125,7 +126,7 @@ def process(st, llm, c):
     s = c["status"]
     if s == "pending": step_discover(st, llm, c); c = st.query("SELECT * FROM communes WHERE insee=?", (c["insee"],))[0]; s = c["status"]
     if s == "discovered": step_fetch(st, c); c = st.query("SELECT * FROM communes WHERE insee=?", (c["insee"],))[0]; s = c["status"]
-    if s == "fetched": step_extract(st, llm, c)
+    if s == "fetched" and not PREFETCH: step_extract(st, llm, c)
 
 
 def report(st, dept=None):
@@ -140,8 +141,9 @@ def report(st, dept=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dept"); ap.add_argument("--limit", type=int, default=30); ap.add_argument("--max-minutes", type=float, default=100); ap.add_argument("--only"); ap.add_argument("--report", action="store_true"); ap.add_argument("--retry-manual", action="store_true")
+    ap.add_argument("--dept"); ap.add_argument("--limit", type=int, default=30); ap.add_argument("--max-minutes", type=float, default=100); ap.add_argument("--only"); ap.add_argument("--report", action="store_true"); ap.add_argument("--retry-manual", action="store_true"); ap.add_argument("--prefetch", action="store_true")
     a = ap.parse_args()
+    global PREFETCH; PREFETCH = a.prefetch
     if not cf.configured(): print("缺少 Cloudflare 凭据，已跳过。"); return 0
     st = cf.Store()
     if a.report: report(st, a.dept); return 0
