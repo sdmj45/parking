@@ -75,6 +75,16 @@ def discover_site(c):
                     found[l] = {"url": l, "kind": "arrete" if l.lower().split("?")[0].endswith(".pdf") else "page", "title": t[:120]}
                     if not l.lower().split("?")[0].endswith(".pdf"): nxt.append(l)
         queue = nxt[:4]
+    if not found:  # 首页爬不到（脚本渲染的菜单等）：回退读 sitemap.xml，按同一关键词挑地址
+        try:
+            import fetch
+            for sm in (home.rstrip("/") + "/sitemap.xml", home.rstrip("/") + "/sitemap_index.xml"):
+                stc, ctt, raw = fetch.get(sm); body = raw.decode("utf-8", "ignore") if stc == 200 else ""
+                for l in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", body)[:3000]:
+                    if KEY.search(urllib.parse.unquote(l)) and host.split(".")[-2:] == urllib.parse.urlparse(l).netloc.replace("www.", "").split(".")[-2:]:
+                        found[l] = {"url": l, "kind": "arrete" if l.lower().split("?")[0].endswith(".pdf") else "page", "title": "sitemap"}
+                if found: break
+        except Exception: pass
     allp = sorted(found.values(), key=lambda p: (p["kind"] != "page", len(p["url"])))
     raa = [p for p in allp if p["kind"] == "raa"][:2]  # 公告集入口单独留名额，不挤掉停车页面
     return ([p for p in allp if p["kind"] != "raa"][:5] + raa)[:7], home
