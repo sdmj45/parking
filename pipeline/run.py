@@ -141,7 +141,7 @@ def report(st, dept=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dept"); ap.add_argument("--limit", type=int, default=30); ap.add_argument("--max-minutes", type=float, default=100); ap.add_argument("--only"); ap.add_argument("--report", action="store_true"); ap.add_argument("--retry-manual", action="store_true"); ap.add_argument("--prefetch", action="store_true")
+    ap.add_argument("--dept"); ap.add_argument("--limit", type=int, default=30); ap.add_argument("--max-minutes", type=float, default=100); ap.add_argument("--only"); ap.add_argument("--report", action="store_true"); ap.add_argument("--retry-manual", action="store_true"); ap.add_argument("--prefetch", action="store_true"); ap.add_argument("--retry-pages", action="store_true")
     a = ap.parse_args()
     global PREFETCH; PREFETCH = a.prefetch
     if not cf.configured(): print("缺少 Cloudflare 凭据，已跳过。"); return 0
@@ -149,6 +149,7 @@ def main():
     if a.report: report(st, a.dept); return 0
     if a.dept: print(f"市镇名单 {a.dept}：{communes.load_dept(st, a.dept)} 个")
     st.query("UPDATE communes SET status='pending', attempts=0 WHERE status='published' AND next_review_at IS NOT NULL AND next_review_at < ?", (now(),))  # 定期复查
+    if a.retry_pages: st.query("UPDATE communes SET status='pending', attempts=0, manual_reason=NULL WHERE status='manual' AND manual_reason IN ('no_pages','unreadable','blocked')" + (" AND dept=?" if a.dept else ""), (a.dept,) if a.dept else ())  # 只重置“没找到页面/读不出来”的市镇，供改进发现逻辑后重抓
     if a.retry_manual: st.query("UPDATE communes SET status='pending', attempts=0, manual_reason=NULL WHERE status='manual' AND manual_reason IN ('no_pages','error','no_text_or_rules','no_agreement')" + (" AND dept=?" if a.dept else ""), (a.dept,) if a.dept else ())
     have = {m for m, k in (("groq", "GROQ_API_KEY"), ("groq2", "GROQ_API_KEY"), ("cfai", "CLOUDFLARE_API_TOKEN"), ("cerebras", "CEREBRAS_API_KEY"), ("github", "GITHUB_MODELS_TOKEN"), ("gemini", "GEMINI_API_KEY")) if os.environ.get(k)}
     if len(have) < 2: print("可用的模型提供商不足两个（需要 GROQ_API_KEY、GITHUB_MODELS_TOKEN、GEMINI_API_KEY 中至少两个）；只做市镇名单入库，其余跳过。"); report(st, a.dept); return 0
