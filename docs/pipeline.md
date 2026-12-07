@@ -4,7 +4,7 @@
 **数据只存 Cloudflare 私有存储，不进公开仓库**：D1 库 `parking-rules`（结构化）+ R2 桶 `parking-pipeline`（原始 PDF/网页，按 `communes/<INSEE>/<日期>/` 归档）。Actions 日志只打印计数和"市镇名 + 原因代码"。
 
 ## 流程（`pipeline/run.py`，GitHub Actions `pipeline.yml` 每天 04:23 UTC）
-1. **名单**：geo.api.gouv.fr 取部门下全部 INSEE 市镇（变量 `PIPELINE_DEPTS`，默认 `92`）。
+1. **名单**：geo.api.gouv.fr 取部门下全部 INSEE 市镇（变量 `PIPELINE_DEPTS`，默认 `92 94`，92 已处理完时当天额度全部用于 94）。
 2. **找页面**：Gemini + Google 搜索，找官方"停车"页和市长令 PDF（不收第三方站）。
 3. **下载**：遵守 robots.txt、同主机限速 3 秒；403/验证页不绕过，记为 blocked → 人工清单。原文存 R2。
 4. **解析**：`pdftotext -layout`（HTML 去标签），按 Article 切块；扫描件无文本层 → 人工清单。
