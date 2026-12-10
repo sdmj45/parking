@@ -99,6 +99,7 @@ def fetch_commune(st, c, pages):
     """下载候选页面 + 页面里的相关 PDF。返回 (成功文档数, 被拦数)"""
     ok = blocked = 0
     queue = [(p["url"], p["kind"]) for p in pages]; seen = set(); raa_budget = 3
+    site_urls = {p["url"] for p in pages if p.get("site")}
     while queue and len(seen) < 16:
         url, kind = queue.pop(0)
         if url in seen: continue
@@ -116,7 +117,10 @@ def fetch_commune(st, c, pages):
         # 正文必须提到该市镇名或 stationnement，否则当作无关页面（模型可能给错链接）
         from names import norm_text
         low = body[:400000].decode("utf-8", "ignore") if not pdf else ""
-        if not pdf and not (norm_text(c["name"]) in norm_text(low[:200000]) and "stationnement" in low.lower()):
+        lowl = low.lower()
+        if url in site_urls: relevant = any(w in lowl for w in ("stationnement", "parcm", "horodateur"))  # 官网页面通常不重复写市镇名
+        else: relevant = norm_text(c["name"]) in norm_text(low[:200000]) and "stationnement" in lowl
+        if not pdf and not relevant:
             st.query("UPDATE documents SET status='error' WHERE r2_key=? AND insee=?", (key, c["insee"])); continue
         ok += 1
         if not pdf: queue += [(u, "arrete") for u in pdf_links(body, url, c["name"])]

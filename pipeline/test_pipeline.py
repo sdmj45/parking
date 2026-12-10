@@ -48,6 +48,24 @@ class T(unittest.TestCase):
         run.save_zones(self.st, "99001", res, {"x": {"lines": [[[2.0, 48.0], [2.1, 48.1]]]}})
         row = self.st.query("SELECT * FROM commune_zones WHERE insee='99001'")[0]; self.assertEqual((row["zone"], row["max_lat"]), ("zone orange", 48.1))
 
+    def test_relaxed_agreement_and_vote(self):
+        a = dict(SEG); b = dict(SEG, max_minutes=60, hours=[])
+        ver, rev = crosscheck.cross([a], [b], relaxed=True)
+        self.assertEqual((len(ver), len(rev)), (1, 0)); self.assertTrue(ver[0]["unsure"]); self.assertIsNone(ver[0]["max_minutes"]); self.assertEqual(ver[0]["hours"], [])
+        self.assertEqual(ver[0]["fee"], "paid"); self.assertEqual(ver[0]["zone"], "orange")  # 一致的字段保留
+        ver, rev = crosscheck.cross([a], [dict(SEG, fee="free")], relaxed=True); self.assertEqual((len(ver), len(rev)), (0, 2))  # 收费类别不一致：不发布
+        # 三选二：A 有、B 没有，第三个模型同意 A
+        class L3(Fake):
+            have = {"groq", "groq2", "cfai"}
+        l = L3({"segments": [SEG]}, {"segments": []})
+        l.cfai = lambda prompt: json.dumps({"segments": [SEG]})
+        c = {"name": "Testville"}
+        v3, left = run.vote(l, c, TEXT, "groq", "groq2", [dict(extract.clean(dict(SEG), extract.norm_text(TEXT)))])
+        self.assertEqual((len(v3), len(left)), (1, 0))
+        l.cfai = lambda prompt: json.dumps({"segments": []})
+        v3, left = run.vote(l, c, TEXT, "groq", "groq2", [dict(extract.clean(dict(SEG), extract.norm_text(TEXT)))])
+        self.assertEqual((len(v3), len(left)), (0, 1))  # 第三个模型也没找到：保持待核实
+
     def test_crosscheck_needs_agreement(self):
         ver, rev = crosscheck.cross([SEG], [dict(SEG, quote=None)]); self.assertEqual((len(ver), len(rev)), (1, 0))
         ver, rev = crosscheck.cross([SEG], [dict(SEG, max_minutes=60)]); self.assertEqual(len(ver), 0); self.assertTrue(rev)
@@ -89,12 +107,18 @@ class T(unittest.TestCase):
         rows = self.st.query("SELECT status, street FROM segments ORDER BY street")
         self.assertEqual([r["status"] for r in rows], ["verified", "verified"])
         self.assertEqual(self.st.query("SELECT status FROM communes")[0]["status"], "published")
-        # 两个模型意见不一 → 不发布
-        bad = {"exhaustive": None, "segments": [dict(SEG, max_minutes=30)]}
+        # 收费类别互相矛盾 → 不发布
+        bad = {"exhaustive": None, "segments": [dict(SEG, fee="free")]}
         self.st.query("UPDATE communes SET status='fetched'")
         run.step_extract(self.st, Fake(good, bad), self.st.query("SELECT * FROM communes")[0])
         self.assertEqual(self.st.query("SELECT COUNT(*) n FROM segments WHERE status='verified'")[0]["n"], 0)
         self.assertEqual(self.st.query("SELECT status, manual_reason FROM communes")[0]["manual_reason"], "no_agreement")
+        # 只在时长上有分歧、收费类别一致 → 发布一致的部分，细节标待核实
+        part = {"exhaustive": None, "segments": [dict(SEG, max_minutes=30)]}
+        self.st.query("UPDATE communes SET status='fetched'")
+        run.step_extract(self.st, Fake(good, part), self.st.query("SELECT * FROM communes")[0])
+        r = self.st.query("SELECT status, max_minutes, text_zh FROM segments WHERE street='Rue Aubert' AND status='verified'")
+        self.assertEqual(len(r), 1); self.assertIsNone(r[0]["max_minutes"]); self.assertIn("待核实", r[0]["text_zh"])
 
     def test_export_features(self):
         ways = osm.to_lines(els())

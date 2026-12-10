@@ -42,6 +42,26 @@ def pick_models(llm, n):
     return ok[0], ok[1]
 
 
+def third_model(llm, exclude):
+    """第三个模型（和已用的两个不同、额度还有）：用于对双模型分歧的块投票；没有就返回 None"""
+    for m in ("groq", "groq2", "cfai", "cerebras", "github", "gemini"):
+        if m in llm.have and m not in exclude and m not in llm.dead and llm.left(m) >= 1: return m
+    return None
+
+
+def vote(llm, c, chunk, m1, m2, rev):
+    """分歧项交给第三个模型，2/3 一致（含只差分歧字段的宽松一致）就发布；第三个模型不可用就保持待核实，不影响主流程"""
+    if not rev: return [], rev
+    m3 = third_model(llm, (m1, m2))
+    if not m3: return [], rev
+    try: c3, _ = extract.run_model(llm, m3, c, chunk)
+    except QuotaExhausted: return [], rev
+    v3, r3 = crosscheck.cross(rev, c3, relaxed=True)
+    left = [x for x in r3 if any(x is y for y in rev)]
+    print(f"      第三模型 {m3} 投票：分歧 {len(rev)} 条，{len(rev) - len(left)} 条获 2/3 一致")  # 只打印数量
+    return v3, left
+
+
 def step_zones(llm, c, zc):
     """对最相关的 ≤3 块做区域提取，两个模型一致（zcross）才采用；返回去重后的 verified 区域"""
     zc = sorted(zc, key=lambda x: -x[0])[:3]
@@ -91,7 +111,8 @@ def step_extract(st, llm, c):
             try:
                 for ch in cs:
                     a, ea = extract.run_model(llm, m1, c, ch); b, eb = extract.run_model(llm, m2, c, ch)
-                    v, r = crosscheck.cross(a, b)
+                    v, r = crosscheck.cross(a, b, relaxed=True)
+                    v3, r = vote(llm, c, ch, m1, m2, r); v += v3
                     print(f"    块 {len(ch)} 字：{m1} {len(a)} 条，{m2} {len(b)} 条 → 一致 {len(v)}，待核实 {len(r)}")
                     for x in v + r: x["_src"] = {"url": d["url"], "ref": ref, "date": date}
                     dv += v; dr += r; dex += [ea is True and eb is True]
@@ -113,7 +134,7 @@ def step_extract(st, llm, c):
     for lst, status in ((ver, "verified"), (rev, "review")):
         for s in lst:
             seg = {"street": s["street"], "side": s["side"], "from_street": s["from"], "to_street": s["to"], "limits_fr": s["limits"], "fee": s["fee"], "zone": s["zone"],
-                   "max_minutes": s["max_minutes"], "hours": s["hours"], "quote_fr": s["quote"]}
+                   "max_minutes": s["max_minutes"], "hours": s["hours"], "quote_fr": s["quote"], "unsure": s.get("unsure")}
             publish.add_segment(st, insee, seg, ways, s["_src"], "both", status)
             from names import key, core
             ruled_keys.add(key(s["street"])); ruled_cores.add(core(s["street"]))
@@ -150,7 +171,7 @@ def main():
     if a.dept: print(f"市镇名单 {a.dept}：{communes.load_dept(st, a.dept)} 个")
     st.query("UPDATE communes SET status='pending', attempts=0 WHERE status='published' AND next_review_at IS NOT NULL AND next_review_at < ?", (now(),))  # 定期复查
     if a.retry_pages: st.query("UPDATE communes SET status='pending', attempts=0, manual_reason=NULL WHERE status='manual' AND manual_reason IN ('no_pages','unreadable','blocked')" + (" AND dept=?" if a.dept else ""), (a.dept,) if a.dept else ())  # 只重置“没找到页面/读不出来”的市镇，供改进发现逻辑后重抓
-    if a.retry_manual: st.query("UPDATE communes SET status='pending', attempts=0, manual_reason=NULL WHERE status='manual' AND manual_reason IN ('no_pages','error','no_text_or_rules','no_agreement')" + (" AND dept=?" if a.dept else ""), (a.dept,) if a.dept else ())
+    if a.retry_manual: st.query("UPDATE communes SET status='pending', attempts=0, manual_reason=NULL WHERE status='manual' AND manual_reason IN ('no_pages','error','no_text_or_rules','no_agreement','unreadable','blocked')" + (" AND dept=?" if a.dept else ""), (a.dept,) if a.dept else ())
     have = {m for m, k in (("groq", "GROQ_API_KEY"), ("groq2", "GROQ_API_KEY"), ("cfai", "CLOUDFLARE_API_TOKEN"), ("cerebras", "CEREBRAS_API_KEY"), ("github", "GITHUB_MODELS_TOKEN"), ("gemini", "GEMINI_API_KEY")) if os.environ.get(k)}
     if len(have) < 2: print("可用的模型提供商不足两个（需要 GROQ_API_KEY、GITHUB_MODELS_TOKEN、GEMINI_API_KEY 中至少两个）；只做市镇名单入库，其余跳过。"); report(st, a.dept); return 0
     llm = LLM(st); llm.have = have; t0 = time.time(); done = 0; started = now(); fails = 0; last_tag = None
