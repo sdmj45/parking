@@ -13,7 +13,7 @@ on:
         type: choice
         options: [run, retry, prefetch, migrate, report, diag, probe, probe2, probe3, probe4, probe5, probe6]
       dept:
-        description: '部门号（默认变量 PIPELINE_DEPTS，缺省 92 94）'
+        description: '部门号（默认变量 PIPELINE_DEPTS，缺省 92 94 93 95 78 91 77）'
         required: false
       limit:
         description: '本次最多处理几个市镇'
@@ -28,7 +28,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -60,7 +60,7 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::notice::缺少 Cloudflare Secrets，已跳过"; exit 0; fi
           for v in GEMINI_MODEL GROQ_MODEL GITHUB_MODEL CEREBRAS_MODEL GEMINI_DAILY_CALLS GROQ_DAILY_CALLS GITHUB_DAILY_CALLS CEREBRAS_DAILY_CALLS CFAI_MODEL CFAI_DAILY_CALLS; do [ -n "${!v}" ] || unset "$v"; done
-          DEPTS="${DEPT_IN:-${DEPTS_VAR:-92 94}}"
+          DEPTS="${DEPT_IN:-${DEPTS_VAR:-92 94 93 95 78 91 77}}"
           case "$TASK" in
             migrate) python3 -I pipeline/migrate_orders.py ;;
             diag) python3 -I pipeline/diag.py ;;
@@ -71,9 +71,12 @@ jobs:
             probe5) python3 -I pipeline/probe5.py ;;
             probe6) python3 -I pipeline/probe6.py ;;
             retry) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90 --retry-manual; done ;;
-            prefetch) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90 --prefetch --retry-pages; done ;;
+            prefetch) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 40 --prefetch --retry-pages; done ;;
             report) for d in $DEPTS; do python3 -I pipeline/run.py --report --dept "$d"; done ;;
-            *) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90; done ;;
+            *) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90; done
+               if [ -z "$DEPT_IN" ]; then  # 每日例行：额度用完后，用不耗额度的预抓取为后面的省份备好文档（每省最多 25 分钟）
+                 for d in 93 95 78 91 77; do python3 -I pipeline/run.py --dept "$d" --limit 60 --max-minutes 25 --prefetch; done
+               fi ;;
           esac
       - name: Redeploy site if new data was published
         if: steps.run.outputs.published != '' && steps.run.outputs.published != '0' || inputs.task == 'migrate'
