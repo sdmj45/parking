@@ -49,3 +49,9 @@ Cloudflare 没有"超额自动封锁"开关，所以流水线自己限：每次�
 只用 Mapillary / Panoramax（CC BY-SA，需署名），不用 Google 街景（条款禁止批量读取）。街段 25 m 内有 Mapillary 停车收费机（`object--parking-meter`），或近 4 年照片里读到地面/标志的"PAYANT"（读图顺序：本地 tesseract OCR 初筛 → z.ai glm-4.6v-flash（免费，`ZAI_API_KEY`；不得改用 FlashX 等付费型号）→ GitHub Models 视觉 gpt-4.1-mini（GITHUB_TOKEN，需 models: read）→ Gemini 备用） → `paid`；其余一律待核实，**绝不判 free**。结果（来源平台、图片/要素 ID、拍摄日期）存 D1 表 `streetview_fee`，暂不上图层；`street_feature_overrides` 里人工标过的街段跳过。验证：对 OSM 已有收费标签的街段做同样判定，报告召回和假阳性。
 需要：`MAPILLARY_TOKEN`（仓库变量或 Secret；https://www.mapillary.com/developer 注册应用取 Client Token，已有则复用），`GEMINI_API_KEY`（已有，仅备用）。Actions → "Streetview fee pilot" 手动运行，参数 `dept`/`limit`/`validate`。
 **试点结论（2026-12-05，92 省抽样 150 条）：** 收费机检测判出 12 条收费（8%），对 OSM 已标收费街段召回 5%，只能当辅助线索，没判出不等于免费；照片读「PAYANT」在免费额度下基本跑不通（本地 OCR 0 条，z.ai 免费 GLM 并发太低几乎全 429，GitHub Models 读图接口只回 "OK"，Gemini 额度很快用完）。已改为每天 09:30 UTC 自动跑一批（`streetview.yml` 定时），已判出收费的不再重判，结果累积在 D1 `streetview_fee`，暂不上图层。
+
+## 提高成功率（12/10）
+- **分歧不再拖垮整个市镇**：两个模型在街、侧、起止、收费类别上一致、只在分区/时长/时段上有分歧时，发布一致的部分，分歧字段置空，说明末尾写“其他细节待核实”（三语）。收费类别互相矛盾的仍然进待核实。
+- **第三个模型投票**：对仍有分歧的块，用额度还有的第三个模型再抽一次，2/3 一致（含上述宽松一致）就发布；第三个模型不可用时保持待核实，不影响主流程。
+- **unreadable**：根因不是扫描件（扫描件早已走 tesseract fra OCR），而是官网页面被“正文必须出现市镇名”的检查误判为无关页面。来自官网自己域名的页面现在只要求出现 stationnement/parcmètre/horodateur。
+- `--retry-manual` 现在也重置 `unreadable` 和 `blocked`。

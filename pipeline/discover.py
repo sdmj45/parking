@@ -104,7 +104,9 @@ def discover_site(c):
         except Exception: pass
     allp = sorted(found.values(), key=lambda p: (p["kind"] != "page", len(p["url"])))
     raa = [p for p in allp if p["kind"] == "raa"][:2]  # 公告集入口单独留名额，不挤掉停车页面
-    return ([p for p in allp if p["kind"] != "raa"][:5] + raa)[:7], home
+    res = ([p for p in allp if p["kind"] != "raa"][:5] + raa)[:7]
+    for p in res: p["site"] = True  # 来自官网自己的域名：fetch 时不再要求正文出现市镇名
+    return res, home
 
 
 def discover(llm, c):

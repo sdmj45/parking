@@ -68,6 +68,7 @@ def render(seg, lang):
     if seg.get("side") in ("pair", "impair"): bits.append(W[seg["side"]])
     if seg.get("from_street") and seg.get("to_street"): bits.append(f"{W['ft']} {seg['from_street']} {W['to']} {seg['to_street']}")
     elif seg.get("limits_fr") or seg.get("partial"): bits.append(W["only"] if lang != "fr" else (seg.get("limits_fr") or W["only"]))
+    if seg.get("unsure"): bits.append({"fr": "autres détails (horaires, durée, zone) : à vérifier", "en": "other details (hours, duration, zone): to be verified", "zh": "其他细节（时段、时长、分区）待核实"}[lang])
     return W["ln"].join(bits)
 
 

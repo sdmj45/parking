@@ -11,8 +11,16 @@ def same(a, b):
             and sorted((tuple(x["d"]), x["f"], x["t"]) for x in a["hours"]) == sorted((tuple(x["d"]), x["f"], x["t"]) for x in b["hours"]))
 
 
-def cross(a_list, b_list):
-    """返回 (verified, review)；verified 里的条目取 A 的字段（引文取 A，没有则 B）"""
+def _merge(a, b):
+    """街、侧、起止、收费类别一致，但分区/时长/时段有分歧：只发布一致的部分，分歧字段置空并标记 unsure（页面上写“其他细节待核实”）"""
+    zone = a["zone"] if (a["zone"] or "") == (b["zone"] or "") else None
+    mm = a["max_minutes"] if a["max_minutes"] == b["max_minutes"] else None
+    same_h = sorted((tuple(x["d"]), x["f"], x["t"]) for x in a["hours"]) == sorted((tuple(x["d"]), x["f"], x["t"]) for x in b["hours"])
+    return {**a, "zone": zone, "max_minutes": mm, "hours": a["hours"] if same_h else [], "quote": a["quote"] or b["quote"], "unsure": True}
+
+
+def cross(a_list, b_list, relaxed=False):
+    """返回 (verified, review)；verified 里的条目取 A 的字段（引文取 A，没有则 B）。relaxed=True 时，第二轮把“收费类别一致、其余字段有分歧”的条目也发布（分歧字段置空）"""
     bm = {}
     for s in b_list: bm.setdefault(sig(s), []).append(s)
     ver, rev, used = [], [], set()
@@ -23,6 +31,11 @@ def cross(a_list, b_list):
             used.add(id(hit)); ver.append({**a, "quote": a["quote"] or hit["quote"]})
         else: rev.append(a)
     rev += [b for b in b_list if id(b) not in used and not any(same(a, b) and sig(a) == sig(b) for a in a_list)]
+    if relaxed:
+        rb = [b for b in rev if any(b is x for x in b_list)]; ra = [a for a in rev if any(a is x for x in a_list)]
+        for a in ra:
+            hit = next((b for b in rb if b is not a and sig(a) == sig(b) and a["fee"] == b["fee"]), None)
+            if hit: rb = [x for x in rb if x is not hit]; rev = [x for x in rev if x is not a and x is not hit]; ver.append(_merge(a, hit))
     return ver, rev
 
 
