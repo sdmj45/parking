@@ -14,7 +14,7 @@ permissions:
   pull-requests: write
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     timeout-minutes: 240  # 下载全法 pbf 约 55 分钟（Geofabrik 限速），留足余量
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +23,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y osmium-tool
       - name: Restore cached France PBF
         id: pbf-cache
+        if: runner.environment == 'github-hosted'
         uses: actions/cache/restore@v4
         with:
           path: france.osm.pbf
@@ -30,16 +31,19 @@ jobs:
           restore-keys: france-pbf-
       - name: Get France PBF (cache + daily diffs, else full download)
         run: |
-          full() { rm -f france.osm.pbf; curl -fL --retry 5 -o france.osm.pbf https://download.geofabrik.de/europe/france-latest.osm.pbf; }
+          # 自托管运行器：PBF 常驻在机器硬盘上（~/osm-cache），不用 Actions cache
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then mkdir -p "$HOME/osm-cache"; ln -sfn "$HOME/osm-cache/france.osm.pbf" france.osm.pbf; fi
+          full() { rm -f "$(readlink -f france.osm.pbf)"; curl -fL --retry 5 -o "$(readlink -f france.osm.pbf)" https://download.geofabrik.de/europe/france-latest.osm.pbf; }
           if [ -s france.osm.pbf ]; then
             # 有缓存：只下载 Geofabrik 的每日增量（几分钟），失败就退回完整下载
-            pip install --quiet osmium
+            command -v pyosmium-up-to-date >/dev/null || pip install --quiet osmium
             pyosmium-up-to-date -v --size 3000 france.osm.pbf || { echo "增量更新失败，改为完整下载"; full; }
           else
             full
           fi
-          ls -l france.osm.pbf
+          ls -lL france.osm.pbf
       - name: Save France PBF to cache
+        if: runner.environment == 'github-hosted'
         uses: actions/cache/save@v4
         with:
           path: france.osm.pbf
