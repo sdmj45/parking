@@ -31,6 +31,7 @@
 			<a href="{base}/{SLUG[lang]}/faq">{t(lang, 'faq')}</a>
 			<a href="{base}/{SLUG[lang]}/data">{t(lang, 'opendata')}</a>
 			<a href="{base}/{SLUG[lang]}/legal">{t(lang, 'legal')}</a>
+			<a href="mailto:contact@couyaya.com">{t(lang, 'contact')}</a>
 	</nav>
 </header>
 <ReminderScheduler {lang} />
