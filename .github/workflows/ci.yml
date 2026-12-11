@@ -5,7 +5,7 @@ on:
   pull_request:
 jobs:
   web:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     defaults:
       run:
         working-directory: web
@@ -21,7 +21,7 @@ jobs:
       - run: npm test
       - run: npm run build
   data-quality:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/validate_data.py --report data-quality-report.md
@@ -36,7 +36,7 @@ jobs:
       - run: python3 scripts/test_dedupe_places.py
       - run: python3 pipeline/test_pipeline.py
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     defaults:
       run:
         working-directory: web

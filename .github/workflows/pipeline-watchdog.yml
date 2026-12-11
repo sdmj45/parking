@@ -1,0 +1,32 @@
+name: Pipeline watchdog
+# 每天检查一次：每日流水线超过 36 小时没有成功运行（比如自托管机器宕机），就开一个 issue 提醒。
+# 永远跑在 GitHub 托管机器上，这样自托管机器挂了也能报警（约 1 分钟/天）。
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+permissions:
+  actions: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s); stale=""
+          for wf in pipeline.yml streetview.yml; do
+            last=$(gh run list -R "$REPO" --workflow "$wf" --status success --limit 1 --json updatedAt --jq '.[0].updatedAt // empty')
+            if [ -z "$last" ] || [ $(( now - $(date -u -d "$last" +%s) )) -gt 129600 ]; then stale="$stale $wf(last success: ${last:-never})"; fi
+          done
+          runners=$(gh api "repos/$REPO/actions/runners" --jq '[.runners[] | "\(.name)=\(.status)"] | join(", ")' 2>/dev/null || echo "n/a")
+          echo "stale:${stale:- none}; self-hosted runners: ${runners:-none}"
+          [ -z "$stale" ] && exit 0
+          title="数据流水线超过 36 小时没有成功运行"
+          body="以下流水线超过 36 小时没有成功运行：${stale}。自托管运行器状态：${runners:-none}。见 ops/runner/README.md。"
+          n=$(gh issue list -R "$REPO" --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$REPO" --body "$body"; else gh issue create -R "$REPO" --title "$title" --body "$body"; fi
