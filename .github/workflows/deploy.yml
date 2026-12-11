@@ -5,6 +5,7 @@ name: Deploy to Cloudflare Workers
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'ops/**', 'LICENSE*']
   workflow_dispatch:
   repository_dispatch:
     types: [data-changed]   # 后台修改路段/停车场覆盖层或自动确认后触发，重新生成数据并部署

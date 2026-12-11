@@ -1,10 +1,17 @@
 name: CI
+# 文档/运维脚本类改动不跑；同一分支的新提交取消旧运行；e2e 只在 PR 上跑（合并到 main 的是同一份代码，已测过）。
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'ops/**', 'LICENSE*']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'ops/**', 'LICENSE*']
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   web:
+    timeout-minutes: 15
     runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     defaults:
       run:
@@ -21,6 +28,7 @@ jobs:
       - run: npm test
       - run: npm run build
   data-quality:
+    timeout-minutes: 15
     runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +44,8 @@ jobs:
       - run: python3 scripts/test_dedupe_places.py
       - run: python3 pipeline/test_pipeline.py
   e2e:
+    if: github.event_name == 'pull_request'
+    timeout-minutes: 20
     runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     defaults:
       run:
