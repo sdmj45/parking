@@ -18,7 +18,7 @@
 
 <header class="cy-header cy-app-header">
 	<div class="cy-header-inner">
-		<a class="cy-logo" href="/{SLUG[lang]}/" aria-label="Couyaya" data-sveltekit-reload><picture><source srcset="{base}/images/couyaya-logo-96.webp 1x, {base}/images/couyaya-logo-160.webp 2x" type="image/webp" /><img src="{base}/images/couyaya-logo-96.png" width="112" height="96" alt="Couyaya" /></picture></a>
+		<a class="cy-logo" href="/{SLUG[lang]}/" aria-label="Couyaya" data-sveltekit-reload><picture><source srcset="{base}/images/couyaya-logo-96.webp 1x, {base}/images/couyaya-logo-160.webp 2x" type="image/webp" /><img src="{base}/images/couyaya-logo-96.png" width="145" height="96" alt="Couyaya" /></picture></a>
 		<a class="cy-app-title" href="{base}/{SLUG[lang]}">{siteName(lang)}</a>
 		<div class="cy-app-actions">
 			<InstallApp {lang} />
