@@ -11,7 +11,17 @@
 	import type { TripSpot } from '$lib/local';
 	import { onMount } from 'svelte';
 	let app = $state<NavApp>('google');
-	onMount(() => (app = defaultApp()));
+	onMount(() => {
+		app = defaultApp();
+		// 从 couyaya.com 首页搜索地址后打开（?lat=&lon= 与首页记住的地址一致）：把地址填进搜索框并直接搜索
+		try {
+			const u = new URLSearchParams(location.search);
+			const la = Number(u.get('lat')), lo = Number(u.get('lon'));
+			const p = JSON.parse(localStorage.getItem('couyaya:place') || 'null');
+			if (u.has('lat') && p && typeof p.label === 'string' && Math.abs(p.lat - la) < 1e-4 && Math.abs(p.lon - lo) < 1e-4)
+				choose({ label: p.label, lat: p.lat, lon: p.lon, kind: 'address', icon: '📍' });
+		} catch { /* 无痕模式等：忽略 */ }
+	});
 
 	let { radius = $bindable(500), onSpot, lang, me = null, showList = true, freeNow = false, openNow = false, known = [], streetOn = false, onStreet, onopen, onDest, onPlaces, onPick, children }: { radius?: number; onSpot?: (s: TripSpot) => void; streetOn?: boolean; onStreet?: (f: StreetFeat, geom: ReturnType<typeof streetGeometry>) => void; known?: Place[]; children?: import('svelte').Snippet; freeNow?: boolean; openNow?: boolean; lang: Lang; me?: [number, number] | null; showList?: boolean; onopen?: () => void; onDest: (d: [number, number] | null) => void; onPlaces: (p: Place[]) => void; onPick: (id: string) => void } = $props();
 	let q = $state('');
