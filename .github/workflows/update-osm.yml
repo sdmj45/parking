@@ -14,6 +14,8 @@ permissions:
   pull-requests: write
 jobs:
   update:
+    # 自托管运行器上 PBF 常驻硬盘，不需要每天刷新 Actions cache；只在 GitHub 托管机器上才跑每日缓存刷新
+    if: github.event.schedule != '0 3 * * 0,2-6' || vars.RUNNER_LABELS == ''
     runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '"ubuntu-latest"') }}
     timeout-minutes: 240  # 下载全法 pbf 约 55 分钟（Geofabrik 限速），留足余量
     steps:
