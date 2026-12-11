@@ -29,7 +29,7 @@ export const ICON_IMAGE_EXPR = ['concat', 'p-', ['get', 'kind'], '-', ['get', 'f
 export const feeColorExpr = (prop = 'fee'): maplibregl.ExpressionSpecification =>
 	['match', ['get', prop], 'free', FEE_COLOR.free, 'conditional', FEE_COLOR.conditional, 'paid', FEE_COLOR.paid, FEE_COLOR.unknown] as unknown as maplibregl.ExpressionSpecification;
 
-const CLUSTER_COLOR = '#1d4ed8';
+const CLUSTER_COLOR = '#12365b';
 const SIZE = 30; // CSS 像素；画布按 pixelRatio 放大保证清晰
 
 /** 画一个图标（白色描边 + 阴影）。street 为白底、彩色描边和字母，以示区别于点状停车场。 */

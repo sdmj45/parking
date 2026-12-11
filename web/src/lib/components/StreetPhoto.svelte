@@ -18,5 +18,5 @@
 
 <style>
 	figure { margin: 0.6rem 0; } img { width: 100%; max-height: 18rem; object-fit: cover; border-radius: 0.5rem; }
-	figcaption { color: #6b7280; font-size: 0.8rem; }
+	figcaption { color: #687786; font-size: 0.8rem; }
 </style>

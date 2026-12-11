@@ -37,8 +37,8 @@
 </div>
 
 <style>
-	.bar { position: sticky; top: 0; z-index: 20; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; padding: 0.5rem 0.8rem; margin: 0 0 1rem; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 0.5rem; font-size: 0.9rem; }
+	.bar { position: sticky; top: 0; z-index: 20; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; padding: 0.5rem 0.8rem; margin: 0 0 1rem; background: #f6f8fa; border: 1px solid #e3e8ee; border-radius: 0.5rem; font-size: 0.9rem; }
 	.bar.dirty { background: #fffbeb; border-color: #f59e0b; }
-	.pub { background: #1d4ed8; color: #fff; border: 0; border-radius: 999px; padding: 0.4rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer; } .pub:disabled { opacity: 0.45; cursor: default; }
+	.pub { background: #12365b; color: #fff; border: 0; border-radius: 999px; padding: 0.4rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer; } .pub:disabled { opacity: 0.45; cursor: default; }
 	.ok { color: #15803d; } .err { color: #b91c1c; }
 </style>

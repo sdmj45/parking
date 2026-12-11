@@ -55,9 +55,9 @@
 
 <style>
 	article { max-width: 44rem; margin: 0 auto; padding: 1rem; overflow: auto; height: 100%; box-sizing: border-box; }
-	table { border-collapse: collapse; margin: 0.4rem 0; font-size: 0.9rem; } caption { text-align: left; font-weight: 600; } th, td { border: 1px solid #cbd5e1; padding: 0.2rem 0.5rem; text-align: center; }
-	.street .sub { color: #4b5563; }
-	.street { background: #eff6ff; border-radius: 0.5rem; padding: 0.6rem; margin: 0.5rem 0; }
-	li { margin: 0.5rem 0; } .sub { color: #6b7280; font-size: 0.85rem; display: block; }
+	table { border-collapse: collapse; margin: 0.4rem 0; font-size: 0.9rem; } caption { text-align: left; font-weight: 600; } th, td { border: 1px solid #cfd7e0; padding: 0.2rem 0.5rem; text-align: center; }
+	.street .sub { color: #526170; }
+	.street { background: #eef3f8; border-radius: 0.5rem; padding: 0.6rem; margin: 0.5rem 0; }
+	li { margin: 0.5rem 0; } .sub { color: #687786; font-size: 0.85rem; display: block; }
 	.badge { color: #fff; border-radius: 0.3rem; padding: 0.05rem 0.4rem; font-size: 0.75rem; margin-left: 0.4rem; }
 </style>

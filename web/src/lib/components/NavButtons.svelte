@@ -18,7 +18,7 @@
 <style>
 	.nav { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; margin: 0.4rem 0; }
 	a { text-decoration: none; border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.85rem; }
-	.go { background: #1d4ed8; color: #fff; font-weight: 600; }
+	.go { background: #12365b; color: #fff; font-weight: 600; }
 	.go small { font-weight: 400; opacity: 0.85; }
-	.alt { border: 1px solid #d1d5db; color: #1f2937; background: #fff; }
+	.alt { border: 1px solid #cfd7e0; color: #172b3d; background: #fff; }
 </style>

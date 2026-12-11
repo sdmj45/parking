@@ -33,6 +33,6 @@
 
 <style>
 	section { margin-top: 2rem; } .row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.5rem 0; }
-	button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer; font: inherit; }
-	.card { border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 0.5rem; margin: 0.4rem 0; } .err { color: #b91c1c; }
+	button { border: 1px solid #cfd7e0; background: #fff; border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer; font: inherit; }
+	.card { border: 1px solid #e3e8ee; border-radius: 0.5rem; padding: 0.5rem; margin: 0.4rem 0; } .err { color: #b91c1c; }
 </style>

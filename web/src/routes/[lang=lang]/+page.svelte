@@ -209,26 +209,26 @@
 	.nodata .nx { align-self: auto; border: 0; background: none; font-size: 1.4rem; line-height: 1; min-width: 2.2rem; min-height: 2.2rem; cursor: pointer; color: inherit; margin: -.3rem -.4rem 0 0; }
 	.tools { position: absolute; right: 0.5rem; top: 0.6rem; z-index: 3; display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-end; }
 	.tools button { box-shadow: 0 1px 6px rgb(0 0 0 / 0.25); min-height: 2.6rem; padding: 0.25rem 0.9rem; font-size: 0.95rem; }
-	.err, .hint { position: absolute; left: 5.5rem; right: 9rem; top: 0.6rem; z-index: 3; background: #fff; border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; color: #6b7280; box-shadow: 0 1px 6px rgb(0 0 0 / 0.25); }
+	.err, .hint { position: absolute; left: 5.5rem; right: 9rem; top: 0.6rem; z-index: 3; background: #fff; border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; color: #687786; box-shadow: 0 1px 6px rgb(0 0 0 / 0.25); }
 	.err { top: 3.4rem; }
 	.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 40rem; z-index: 4; background: #fff; border-radius: 0.9rem 0.9rem 0 0; box-shadow: 0 -2px 10px rgb(0 0 0 / 0.25); max-height: 40%; overflow: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); transition: max-height 0.2s; }
 	.sheet.half { max-height: 58%; }
 	.sheet.full { max-height: 92%; }
 	.sheet.peek { max-height: 44%; }
 	.grab { position: sticky; top: 0; z-index: 1; background: #fff; height: 1.5rem; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
-	.grab i { width: 2.6rem; height: 0.3rem; border-radius: 999px; background: #cbd5e1; }
+	.grab i { width: 2.6rem; height: 0.3rem; border-radius: 999px; background: #cfd7e0; }
 	.bar { display: block; }
-	.spot { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.4rem 0.7rem; background: #eff6ff; border-bottom: 1px solid #bfdbfe; font-size: 0.85rem; }
+	.spot { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.4rem 0.7rem; background: #eef3f8; border-bottom: 1px solid #c3d3e3; font-size: 0.85rem; }
 	.spot .sn { flex: 1 1 8rem; min-width: 0; }
-	.spot a { color: #1d4ed8; }
+	.spot a { color: #12365b; }
 	.badge { color: #fff; border-radius: 0.3rem; padding: 0.05rem 0.4rem; font-size: 0.75rem; }
-	.pickbtn { border-color: #1d4ed8; color: #1d4ed8; }
+	.pickbtn { border-color: #12365b; color: #12365b; }
 	.grow { min-width: 0; }
 	.filters { padding: 0.1rem 0.6rem 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
 	.chips { display: flex; gap: 0.35rem; overflow-x: auto; align-items: center; padding-bottom: 0.1rem; scrollbar-width: none; }
 	.chips button, .chips label { flex: none; white-space: nowrap; }
-	button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 0.25rem 0.7rem; cursor: pointer; font: inherit; font-size: 0.85rem; }
-	button.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+	button { border: 1px solid #cfd7e0; background: #fff; border-radius: 999px; padding: 0.25rem 0.7rem; cursor: pointer; font: inherit; font-size: 0.85rem; }
+	button.on { background: #12365b; color: #fff; border-color: #12365b; }
 	label { font-size: 0.85rem; margin-left: 0.25rem; }
-	.count { font-size: 0.8rem; color: #6b7280; }
+	.count { font-size: 0.8rem; color: #687786; }
 </style>

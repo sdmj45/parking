@@ -174,28 +174,28 @@
 <style>
 	.seg { display: flex; gap: 0.3rem; margin-top: 0.3rem; align-items: center; }
 	.gh { font-size: 0.9rem; margin: 0.6rem 0 0; display: flex; gap: 0.3rem; }
-	.gh span { color: #6b7280; font-weight: normal; }
-	.gh-free { color: #15803d; } .gh-paid { color: #c2410c; } .gh-unsure { color: #4b5563; }
-	.spot { flex: none; border: 1px solid #1d4ed8; color: #1d4ed8; background: #fff; border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.8rem; cursor: pointer; }
+	.gh span { color: #687786; font-weight: normal; }
+	.gh-free { color: #15803d; } .gh-paid { color: #c2410c; } .gh-unsure { color: #526170; }
+	.spot { flex: none; border: 1px solid #12365b; color: #12365b; background: #fff; border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.8rem; cursor: pointer; }
 	.more { margin: 0.3rem 0; }
-	.seg button { flex: none; border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 0.25rem; cursor: pointer; font: inherit; font-size: 0.85rem; }
-	.seg button.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+	.seg button { flex: none; border: 1px solid #cfd7e0; background: #fff; border-radius: 999px; padding: 0.25rem; cursor: pointer; font: inherit; font-size: 0.85rem; }
+	.seg button.on { background: #12365b; color: #fff; border-color: #12365b; }
 	.only { display: block; font-size: 0.85rem; padding: 0.2rem 0.1rem; }
 	.ic { display: inline-block; width: 1.5rem; }
 	.rh { display: flex; justify-content: space-between; align-items: center; margin-top: 0.3rem; }
-	.lnk { border: 0; background: none; color: #1d4ed8; cursor: pointer; font: inherit; font-size: 0.85rem; }
+	.lnk { border: 0; background: none; color: #12365b; cursor: pointer; font: inherit; font-size: 0.85rem; }
 	.rec { display: flex; }
-	.rec .del { width: 2.2rem; border: 0; background: none; font-size: 1.2rem; cursor: pointer; color: #6b7280; }
+	.rec .del { width: 2.2rem; border: 0; background: none; font-size: 1.2rem; cursor: pointer; color: #687786; }
 	.dest { padding: 0.5rem 0.6rem; }
 	.row { display: flex; gap: 0.3rem; }
-	input[type='search'] { flex: 1; font: inherit; padding: 0.35rem 0.6rem; border: 1px solid #d1d5db; border-radius: 0.4rem; min-width: 0; }
+	input[type='search'] { flex: 1; font: inherit; padding: 0.35rem 0.6rem; border: 1px solid #cfd7e0; border-radius: 0.4rem; min-width: 0; }
 	.x { border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
 	ul { list-style: none; margin: 0.3rem 0 0; padding: 0; max-height: 38vh; overflow: auto; }
 	.sugg button, .pick { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0.35rem 0.2rem; cursor: pointer; font: inherit; }
-	.sugg button:hover, .pick:hover { background: #f3f4f6; }
-	.res li { border-top: 1px solid #e5e7eb; padding: 0.1rem 0; display: flex; align-items: center; gap: 0.3rem; }
+	.sugg button:hover, .pick:hover { background: #f6f8fa; }
+	.res li { border-top: 1px solid #e3e8ee; padding: 0.1rem 0; display: flex; align-items: center; gap: 0.3rem; }
 	.res .pick { flex: 1; min-width: 0; }
-	.navi { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #1d4ed8; color: #fff; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1.1rem; }
+	.navi { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #12365b; color: #fff; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1.1rem; }
 	.badge { color: #fff; border-radius: 0.3rem; padding: 0.05rem 0.4rem; font-size: 0.75rem; margin-left: 0.4rem; }
-	.sub { display: block; color: #6b7280; font-size: 0.85rem; }
+	.sub { display: block; color: #687786; font-size: 0.85rem; }
 </style>

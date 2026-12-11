@@ -27,5 +27,5 @@
 <style>
 	article { max-width: 40rem; margin: 0 auto; padding: 1rem; overflow: auto; height: 100%; box-sizing: border-box; }
 	li { margin: 0.4rem 0; } button { font: inherit; cursor: pointer; min-width: 32px; min-height: 32px; }
-	.sub { color: #4b5563; font-size: 0.85rem; }
+	.sub { color: #526170; font-size: 0.85rem; }
 </style>

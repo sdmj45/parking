@@ -38,9 +38,9 @@
 {/if}
 
 <style>
-	section { margin-top: 2rem; border-top: 1px solid #e5e7eb; padding-top: 1rem; }
+	section { margin-top: 2rem; border-top: 1px solid #e3e8ee; padding-top: 1rem; }
 	.tabs, .act { display: flex; gap: 0.4rem; margin: 0.5rem 0; }
-	button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer; font: inherit; }
-	button.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-	.card { border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 0.6rem; margin: 0.6rem 0; } .err { color: #b91c1c; }
+	button { border: 1px solid #cfd7e0; background: #fff; border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer; font: inherit; }
+	button.on { background: #12365b; color: #fff; border-color: #12365b; }
+	.card { border: 1px solid #e3e8ee; border-radius: 0.5rem; padding: 0.6rem; margin: 0.6rem 0; } .err { color: #b91c1c; }
 </style>

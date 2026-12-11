@@ -91,7 +91,11 @@
 	onMount(() => {
 		// 地图样式表随地图一起延后加载，避免它阻塞首屏渲染
 		if (!document.querySelector('link[data-maplibre-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = mapCss; l.dataset.maplibreCss = ''; document.head.append(l); }
-		const start = feature('remember') ? lastView() : null;
+		// ?lat=&lon=(&z=) opens the map on a place (links from the couyaya.com home search / map preview).
+		const q = new URLSearchParams(location.search);
+		const qla = Number(q.get('lat')), qlo = Number(q.get('lon')), qz = Number(q.get('z'));
+		const fromUrl = q.has('lat') && q.has('lon') && Math.abs(qla) <= 90 && Math.abs(qlo) <= 180 ? { lat: qla, lng: qlo, zoom: qz >= 3 && qz <= 19 ? qz : 16 } : null;
+		const start = fromUrl ?? (feature('remember') ? lastView() : null);
 		const protocol = new Protocol();
 		maplibregl.addProtocol('pmtiles', protocol.tile);
 		map = new maplibregl.Map({
@@ -173,8 +177,8 @@
 			map!.on('mouseleave', 'layer-street-pt', () => (map!.getCanvas().style.cursor = ''));
 			// 规划视图的范围圈
 			map!.addSource('plan-circle', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-			map!.addLayer({ id: 'plan-circle-fill', type: 'fill', source: 'plan-circle', paint: { 'fill-color': '#1d4ed8', 'fill-opacity': 0.04 } }, 'places-clusters');
-			map!.addLayer({ id: 'plan-circle-line', type: 'line', source: 'plan-circle', paint: { 'line-color': '#1d4ed8', 'line-width': 2, 'line-opacity': 0.7, 'line-dasharray': [3, 2] } }, 'places-clusters');
+			map!.addLayer({ id: 'plan-circle-fill', type: 'fill', source: 'plan-circle', paint: { 'fill-color': '#12365b', 'fill-opacity': 0.04 } }, 'places-clusters');
+			map!.addLayer({ id: 'plan-circle-line', type: 'line', source: 'plan-circle', paint: { 'line-color': '#12365b', 'line-width': 2, 'line-opacity': 0.7, 'line-dasharray': [3, 2] } }, 'places-clusters');
 			// 选中项高亮：品红描边/光圈（避开免费绿、收费橙、定位蓝点）（线、面、点都可）
 			map!.addSource('focus', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
 			map!.addLayer({ id: 'focus-fill', type: 'fill', source: 'focus', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': FOCUS_COLOR, 'fill-opacity': 0.2 } });
@@ -250,7 +254,7 @@
 		if (rd) (map.getSource('plan-circle') as maplibregl.GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: pl ? [circlePolygon(pl.c, pl.r)] : [] });
 		map.getContainer().dataset.dest = d ? `${d[0].toFixed(5)},${d[1].toFixed(5)}` : '';
 		if (!d) { fitted = null; return; }
-		destMarker = new maplibregl.Marker({ color: '#1d4ed8' }).setLngLat([d[1], d[0]]).addTo(map);
+		destMarker = new maplibregl.Marker({ color: '#12365b' }).setLngLat([d[1], d[0]]).addTo(map);
 		// 同一个规划且已经取过景（只是 ready 变化触发的重跑）就不再移动镜头
 		if (pl) { if (!fitted || fitted.c !== pl.c || fitted.r !== pl.r) fitPlan(pl); return; }
 		const mobile = matchMedia('(max-width: 700px)').matches;
@@ -266,7 +270,7 @@
 		if (!map) return;
 		if (!meMarker) {
 			const dot = document.createElement('div');
-			dot.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgb(37 99 235 / .25)';
+			dot.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#12365b;border:3px solid #fff;box-shadow:0 0 0 6px rgb(37 99 235 / .25)';
 			meMarker = new maplibregl.Marker({ element: dot }).setLngLat([p[1], p[0]]).addTo(map);
 		} else meMarker.setLngLat([p[1], p[0]]);
 		if (fol) { map.easeTo({ center: [p[1], p[0]], zoom: centered ? map.getZoom() : Math.max(map.getZoom(), 16), duration: 600 }); centered = true; }

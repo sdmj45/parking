@@ -33,5 +33,5 @@
 
 <style>
 	article { max-width: 44rem; margin: 0 auto; padding: 1rem; overflow: auto; height: 100%; box-sizing: border-box; line-height: 1.55; }
-	pre { white-space: pre-wrap; background: #f3f4f6; padding: 0.6rem; border-radius: 0.4rem; font-size: 0.85rem; }
+	pre { white-space: pre-wrap; background: #f6f8fa; padding: 0.6rem; border-radius: 0.4rem; font-size: 0.85rem; }
 </style>

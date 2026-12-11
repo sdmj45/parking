@@ -26,7 +26,7 @@
 
 <style>
 	.calc { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
-	.calc small { flex-basis: 100%; color: #4b5563; }
+	.calc small { flex-basis: 100%; color: #526170; }
 	.compact { margin: 0.25rem 0 0; font-size: 0.85rem; }
 	select { font: inherit; padding: 0.15rem; }
 </style>

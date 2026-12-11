@@ -17,12 +17,12 @@
 </div>
 
 <style>
-	.card { position: relative; padding: 0.6rem 0.7rem; border-bottom: 1px solid #e5e7eb; }
+	.card { position: relative; padding: 0.6rem 0.7rem; border-bottom: 1px solid #e3e8ee; }
 	.h { padding-right: 2.2rem; }
 	.cx { position: absolute; top: 0.2rem; right: 0.3rem; border: 0; background: none; font-size: 1.6rem; line-height: 1; padding: 0.3rem 0.6rem; cursor: pointer; }
 	.badge { color: #fff; border-radius: 0.3rem; padding: 0.05rem 0.4rem; font-size: 0.75rem; margin-left: 0.4rem; white-space: nowrap; }
-	.fold { margin: 0.2rem 0; font-size: 0.8rem; color: #6b7280; }
+	.fold { margin: 0.2rem 0; font-size: 0.8rem; color: #687786; }
 	.fold summary { cursor: pointer; }
 	.fold div { margin-top: 0.15rem; white-space: pre-wrap; }
-	.sub { color: #6b7280; font-size: 0.85rem; margin: 0.2rem 0; }
+	.sub { color: #687786; font-size: 0.85rem; margin: 0.2rem 0; }
 </style>
