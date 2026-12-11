@@ -32,7 +32,7 @@ const phone = { viewport: { width: 400, height: 889 } };
 test('连续搜索三个不同地址：每次都定位到新地址', async ({ browser }) => {
 	const page = await (await browser.newContext(phone)).newPage();
 	await setup(page);
-	await page.goto('/fr');
+	await page.goto('/parking/fr');
 	await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
 	for (const [q, k] of [['Rue de la Station', 'station'], ['66 Rue Velpeau', 'antony'], ['10 Rue de Rivoli', 'louvre'], ['Place des Vosges', 'vosges']] as const) {
 		await search(page, q);
@@ -44,7 +44,7 @@ test('连续搜索三个不同地址：每次都定位到新地址', async ({ br
 test('点 × 清空后再搜：清空移除标记，重搜重新定位', async ({ browser }) => {
 	const page = await (await browser.newContext(phone)).newPage();
 	await setup(page);
-	await page.goto('/fr');
+	await page.goto('/parking/fr');
 	await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
 	await search(page, 'Rue de la Station');
 	await expectFramed(page, 'station');
@@ -62,7 +62,7 @@ test('点 × 清空后再搜：清空移除标记，重搜重新定位', async (
 test('切换半径后再搜另一个地址：半径保持，取景按新半径', async ({ browser }) => {
 	const page = await (await browser.newContext(phone)).newPage();
 	await setup(page);
-	await page.goto('/fr');
+	await page.goto('/parking/fr');
 	await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
 	await search(page, 'Rue de la Station');
 	await expectFramed(page, 'station');
@@ -79,7 +79,7 @@ test('切换半径后再搜另一个地址：半径保持，取景按新半径',
 test('地图样式还没加载完就搜索：加载完成后范围圈和取景仍然正确', async ({ browser }) => {
 	const page = await (await browser.newContext(phone)).newPage();
 	await setup(page, { styleDelayMs: 3000 });
-	await page.goto('/fr');
+	await page.goto('/parking/fr');
 	await expect(input(page)).toBeVisible();
 	await search(page, 'Rue de la Station');
 	await expectFramed(page, 'station');
@@ -90,7 +90,7 @@ test('地图样式还没加载完就搜索：加载完成后范围圈和取景�
 test('软键盘弹出又收起（视口高度变化）：第二次搜索后仍取景正确', async ({ browser }) => {
 	const page = await (await browser.newContext(phone)).newPage();
 	await setup(page);
-	await page.goto('/fr');
+	await page.goto('/parking/fr');
 	await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
 	await search(page, 'Rue de la Station');
 	await expectFramed(page, 'station');
@@ -105,7 +105,7 @@ test('软键盘弹出又收起（视口高度变化）：第二次搜索后仍�
 test('手动拖动地图后再搜：重新取景到新地址', async ({ browser }) => {
 	const page = await (await browser.newContext(phone)).newPage();
 	await setup(page);
-	await page.goto('/fr');
+	await page.goto('/parking/fr');
 	await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
 	await search(page, 'Rue de la Station');
 	await expectFramed(page, 'station');

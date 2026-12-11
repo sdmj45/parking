@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { onMount } from 'svelte';
 	import { t, type Lang } from '$lib/i18n';
 	import { TURNSTILE_SITEKEY } from '$lib/config';
@@ -33,7 +34,7 @@
 		e.preventDefault();
 		status = 'sending';
 		try {
-			const r = await fetch('/api/feedback', {
+			const r = await fetch(base + '/api/feedback', {
 				method: 'POST', headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({ place_id: placeId, kind, message, contact, lang, website, token, lat, lon, ...(fee ? { field: 'fee', value: fee } : {}) })
 			});

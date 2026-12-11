@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { onMount } from 'svelte';
 	import { feature } from '$lib/features';
 	type R = { id: number; place_id: string; rating: number; comment: string; name: string; status: string; created_at: string };
@@ -7,12 +8,12 @@
 	let error = $state('');
 	async function load() {
 		error = '';
-		const r = await fetch(`/api/admin/reviews?status=${status}`);
+		const r = await fetch(`${base}/api/admin/reviews?status=${status}`);
 		if (!r.ok) { error = `加载失败（${r.status}）`; items = []; return; }
 		items = (await r.json()).items;
 	}
 	async function set(id: number, to: string) {
-		const r = await fetch('/api/admin/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, status: to }) });
+		const r = await fetch(base + '/api/admin/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, status: to }) });
 		if (r.ok) items = items.filter((i) => i.id !== id); else error = `更新失败（${r.status}）`;
 	}
 	onMount(() => { if (feature('reviews')) load(); });
@@ -25,7 +26,7 @@
 		{#if error}<p class="err">{error}</p>{:else if !items.length}<p>没有记录。</p>{/if}
 		{#each items as r (r.id)}
 			<div class="card">
-				<div><strong>{'★'.repeat(r.rating)}</strong> · {r.name} · <a href="/fr/place/{r.place_id}" target="_blank" rel="noopener">{r.place_id}</a> · {r.created_at}</div>
+				<div><strong>{'★'.repeat(r.rating)}</strong> · {r.name} · <a href="{base}/fr/place/{r.place_id}" target="_blank" rel="noopener">{r.place_id}</a> · {r.created_at}</div>
 				{#if r.comment}<p>{r.comment}</p>{/if}
 				<div class="act">
 					{#if r.status !== 'approved'}<button onclick={() => set(r.id, 'approved')}>通过</button>{/if}

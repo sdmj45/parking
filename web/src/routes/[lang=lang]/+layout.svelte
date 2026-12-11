@@ -1,31 +1,32 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { page } from '$app/state';
-	import { LANGS, LANG_NAMES, t, type Lang } from '$lib/i18n';
+	import { LANGS, LANG_NAMES, t, type Lang, toLang, SLUG } from '$lib/i18n';
 	import { siteName } from '$lib/config';
 	import { feature } from '$lib/features';
 	import InstallApp from '$lib/components/InstallApp.svelte';
 	import ReminderScheduler from '$lib/components/ReminderScheduler.svelte';
 
 	let { children } = $props();
-	const lang = $derived(page.params.lang as Lang);
-	const rest = $derived(page.url.pathname.replace(/^\/(fr|en|zh)/, ''));
+	const lang = $derived(toLang(page.params.lang));
+	const rest = $derived(page.url.pathname.slice(base.length).replace(/^\/(fr|en|zh-Hans)/, ''));
 	let open = $state(false);
 	$effect(() => { page.url.pathname; open = false; });
-	$effect(() => { document.documentElement.lang = lang; });
+	$effect(() => { document.documentElement.lang = SLUG[lang]; });
 </script>
 
 <header>
-	<a class="brand" href="/{lang}">🅿️ {siteName(lang)}</a>
+	<a class="brand" href="{base}/{SLUG[lang]}">🅿️ {siteName(lang)}</a>
 	<div class="right">
 		<InstallApp {lang} />
 		<button class="menu" aria-expanded={open} aria-label={t(lang, 'menu')} onclick={() => (open = !open)}>{open ? '✕' : '☰'}</button>
 	</div>
 	<nav hidden={!open} onclick={() => (open = false)} role="presentation">
-			{#if feature('favorites')}<a href="/{lang}/favorites">★ {t(lang, 'favorites')}</a>{/if}
-			<a href="/{lang}/faq">{t(lang, 'faq')}</a>
-			<a href="/{lang}/data">{t(lang, 'opendata')}</a>
-			<a href="/{lang}/legal">{t(lang, 'legal')}</a>
-			<div class="langs">{#each LANGS as l}<a href="/{l}{rest}" class:active={l === lang} hreflang={l}>{LANG_NAMES[l]}</a>{/each}</div>
+			{#if feature('favorites')}<a href="{base}/{SLUG[lang]}/favorites">★ {t(lang, 'favorites')}</a>{/if}
+			<a href="{base}/{SLUG[lang]}/faq">{t(lang, 'faq')}</a>
+			<a href="{base}/{SLUG[lang]}/data">{t(lang, 'opendata')}</a>
+			<a href="{base}/{SLUG[lang]}/legal">{t(lang, 'legal')}</a>
+			<div class="langs">{#each LANGS as l}<a href="{base}/{SLUG[l]}{rest}" class:active={l === lang} hreflang={SLUG[l]}>{LANG_NAMES[l]}</a>{/each}</div>
 	</nav>
 </header>
 <ReminderScheduler {lang} />

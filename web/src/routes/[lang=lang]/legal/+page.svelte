@@ -1,17 +1,18 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { page } from '$app/state';
 	import { LEGAL, CONTACT_EMAIL } from '$lib/legal';
 	import Seo from '$lib/components/Seo.svelte';
-	import { t, type Lang } from '$lib/i18n';
+	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 
-	const lang = $derived(page.params.lang as Lang);
+	const lang = $derived(toLang(page.params.lang));
 	const doc = $derived(LEGAL[lang]);
 </script>
 
 <Seo {lang} path="/legal" title={doc.title} description={doc.sections[1].p[0]} />
 
 <article>
-	<a href="/{lang}">← {t(lang, 'back')}</a>
+	<a href="{base}/{SLUG[lang]}">← {t(lang, 'back')}</a>
 	<h1>{doc.title}</h1>
 	<p class="upd">{doc.updated}</p>
 	{#each doc.sections as s}

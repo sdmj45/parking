@@ -2,5 +2,5 @@
 import { defineParams } from '@sveltejs/kit/params';
 
 export const params = defineParams({
-	lang: (p: string) => (p === 'fr' || p === 'en' || p === 'zh' ? p : undefined)
+	lang: (p: string) => (p === 'fr' || p === 'en' || p === 'zh-Hans' ? p : undefined)
 });

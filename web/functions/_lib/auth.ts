@@ -53,7 +53,9 @@ export const sameOrigin = (request: Request) => {
 	try { return !!o && new URL(o).host === new URL(request.url).host; } catch { return false; }
 };
 /** 登录后只允许回到本站的详情页，其余一律回首页 */
-export const safeReturn = (p: string | null) => (p && /^\/(fr|en|zh)\/place\/[\w.-]{1,100}$/.test(p) ? p : '/');
+export const safeReturn = (p: string | null) => (p && /^(?:\/[a-z-]{1,20})?\/(fr|en|zh|zh-Hans)\/place\/[\w.-]{1,100}$/.test(p) ? p : '/');
+/** 站点子目录（如 /parking），取自 SITE_URL 的路径部分；用于浏览器可见的跳转和 Cookie 路径 */
+export const basePath = (env: { SITE_URL?: string }) => { try { return env.SITE_URL ? new URL(env.SITE_URL).pathname.replace(/\/$/, '') : ''; } catch { return ''; } };
 export const originOf = (request: Request, env: AuthEnv) => (env.SITE_URL ? env.SITE_URL.replace(/\/$/, '') : new URL(request.url).origin);
 
 export const PROVIDERS = {

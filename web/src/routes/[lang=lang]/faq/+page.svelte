@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { page } from '$app/state';
 	import Seo from '$lib/components/Seo.svelte';
 	import { FAQ, FAQ_TITLE } from '$lib/faq';
-	import { t, type Lang } from '$lib/i18n';
+	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 
-	const lang = $derived(page.params.lang as Lang);
+	const lang = $derived(toLang(page.params.lang));
 	const qa = $derived(FAQ[lang]);
 	const host = (u: string) => new URL(u).hostname;
 	const ld = $derived({
@@ -16,7 +17,7 @@
 <Seo {lang} path="/faq" title={FAQ_TITLE[lang]} description={qa[0].a} jsonld={ld} />
 
 <article>
-	<a href="/{lang}">← {t(lang, 'back')}</a>
+	<a href="{base}/{SLUG[lang]}">← {t(lang, 'back')}</a>
 	<h1>{FAQ_TITLE[lang]}</h1>
 	{#each qa as x}
 		<h2>{x.q}</h2>

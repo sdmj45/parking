@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { feature } from '$lib/features';
 	import { favorites, toggleFavorite, type Fav } from '$lib/local';
-	import { t, type Lang } from '$lib/i18n';
+	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 
-	const lang = $derived(page.params.lang as Lang);
+	const lang = $derived(toLang(page.params.lang));
 	let list = $state<Fav[]>([]);
 	onMount(() => (list = favorites()));
 	const remove = (f: Fav) => { toggleFavorite(f); list = favorites(); };
@@ -13,12 +14,12 @@
 
 <svelte:head><meta name="robots" content="noindex" /><title>{t(lang, 'favorites')}</title></svelte:head>
 <article>
-	<a href="/{lang}">← {t(lang, 'back')}</a>
+	<a href="{base}/{SLUG[lang]}">← {t(lang, 'back')}</a>
 	<h1>{t(lang, 'favorites')}</h1>
 	{#if !feature('favorites')}<p>{t(lang, 'favOff')}</p>
 	{:else if !list.length}<p>{t(lang, 'favEmpty')}</p>
 	{:else}
-		<ul>{#each list as f}<li><a href="/{lang}/place/{f.id}">{f.name}</a> <button onclick={() => remove(f)} aria-label={t(lang, 'favRemove')}>✕</button></li>{/each}</ul>
+		<ul>{#each list as f}<li><a href="{base}/{SLUG[lang]}/place/{f.id}">{f.name}</a> <button onclick={() => remove(f)} aria-label={t(lang, 'favRemove')}>✕</button></li>{/each}</ul>
 		<p class="sub">{t(lang, 'favNote')}</p>
 	{/if}
 </article>

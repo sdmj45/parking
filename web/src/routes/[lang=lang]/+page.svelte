@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { page } from '$app/state';
 	import Seo from '$lib/components/Seo.svelte';
 	import { siteName } from '$lib/config';
@@ -9,7 +10,7 @@
 	import { placePoints } from '$lib/fee';
 	import { FEE_COLOR, nowStatus, type Place } from '$lib/places';
 	import { placesIn, PLACES_MIN_ZOOM } from '$lib/placeTiles';
-	import { t, type Lang } from '$lib/i18n';
+	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 	import DestinationSearch from '$lib/components/DestinationSearch.svelte';
 	import Legend from '$lib/components/Legend.svelte';
 	import PlaceCard from '$lib/components/PlaceCard.svelte';
@@ -21,7 +22,7 @@
 	import { streetLabel } from '$lib/streetLabels';
 	import { LAYERS, LAYER_COLOR, LAYER_MIN_ZOOM, type LayerName, type LayerFeature, type CommuneZones, loadZones, zonesAt } from '$lib/layers';
 
-	const lang = $derived(page.params.lang as Lang);
+	const lang = $derived(toLang(page.params.lang));
 	const types = ['garage', 'park_ride', 'mall', 'supermarket', 'municipal', 'other'];
 	// 地图（maplibre 约 200 KB+）延后到首屏绘制之后再加载，改善 LCP/TBT
 	let MapView = $state<typeof import('$lib/components/Map.svelte').default | null>(null);
@@ -176,7 +177,7 @@
 				<button class="pickbtn" onclick={() => chooseSpot({ id: selected.id, name: placeTitle(selected, lang), lat: selected.lat, lon: selected.lon, fee: selected.fee, kind: 'place' })}>{t(lang, 'pickHere')}</button>
 				{#if !selected.id.startsWith('osm-')}<FavoriteButton id={selected.id} name={selected.name} {lang} />{/if}
 				{#if placePoints(selected).length}<FeeCalc {lang} points={placePoints(selected)} maxHours={24} compact />{/if}
-				{#if !selected.nd}<a href="/{lang}/place/{selected.id}">{t(lang, 'details')} →</a>{:else if selected.sources?.[0]}<a href={selected.sources[0]} target="_blank" rel="noopener">{selected.id.startsWith('osm-') ? 'OpenStreetMap' : t(lang, 'sources')} →</a>{/if}
+				{#if !selected.nd}<a href="{base}/{SLUG[lang]}/place/{selected.id}">{t(lang, 'details')} →</a>{:else if selected.sources?.[0]}<a href={selected.sources[0]} target="_blank" rel="noopener">{selected.id.startsWith('osm-') ? 'OpenStreetMap' : t(lang, 'sources')} →</a>{/if}
 				<FeedbackForm placeId={selected.id} {lang} lat={selected.lat} lon={selected.lon} />
 			{/snippet}
 		</PlaceCard>

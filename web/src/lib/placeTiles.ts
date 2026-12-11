@@ -1,16 +1,17 @@
+import { base } from '$lib/base';
 // 按视野加载停车地点：0.1° 网格分块（构建时由 scripts/build-place-tiles.mjs 生成）
 import type { Place } from './places';
 
 export const PLACES_MIN_ZOOM = 10;
 type Index = { cell: number; cells: string[] };
 let indexP: Promise<Index> | null = null;
-const index = () => (indexP ??= fetch('/places/index.json').then((r) => r.json()));
+const index = () => (indexP ??= fetch(base + '/places/index.json').then((r) => r.json()));
 const cache = new Map<string, Promise<Place[]>>();
 
 export function loadTile(key: string): Promise<Place[]> {
 	let p = cache.get(key);
 	if (!p) {
-		p = fetch(`/places/${key}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => { cache.delete(key); return []; });
+		p = fetch(`${base}/places/${key}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => { cache.delete(key); return []; });
 		cache.set(key, p);
 	}
 	return p;

@@ -11,7 +11,7 @@ async function mockSearch(page: Page) {
 	await page.route('**/api/route-rank', (r) => r.fulfill({ json: { minutes: null } }));
 }
 async function searchDest(page: Page) {
-	await page.goto('/fr');
+	await page.goto('/parking/fr');
 	await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
 	const input = page.locator('input[type=search]');
 	await input.fill('Place des Vosges');
@@ -64,7 +64,7 @@ test('点列表项在地图高亮并弹出卡片；卡片里也能选这里', as
 
 test('街段不依赖图层开关：关掉"路边停车"后规划视图仍列出并画出街段', async ({ page }) => {
 	await mockSearch(page);
-	await page.goto('/fr');
+	await page.goto('/parking/fr');
 	await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
 	const input = page.locator('input[type=search]');
 	await input.click(); // 展开抽屉，筛选栏可见
@@ -84,7 +84,7 @@ test('回归：跟随定位时选目的地会关闭跟随，再点定位按钮�
 	const ctx = await browser.newContext({ geolocation: { latitude: 48.8738, longitude: 2.295 }, permissions: ['geolocation'] });
 	const page = await ctx.newPage();
 	await mockSearch(page);
-	await page.goto('/fr');
+	await page.goto('/parking/fr');
 	await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 20_000 });
 	const loc = page.locator('.loc');
 	await loc.click();
@@ -110,7 +110,7 @@ test('回归：筛选与收藏仍可用', async ({ page }) => {
 	await expect(page.locator('.res li').first()).toBeVisible();
 	expect(await page.locator('.res li').count()).toBeLessThanOrEqual(before);
 	expect(await page.locator('.res li .badge').allTextContents()).not.toContain('Payant'); // 只看免费：不应出现收费项
-	await page.goto('/fr/favorites');
+	await page.goto('/parking/fr/favorites');
 	await expect(page).toHaveURL(/favorites/);
 });
 

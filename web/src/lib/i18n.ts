@@ -1,5 +1,8 @@
 export const LANGS = ['fr', 'en', 'zh'] as const;
 export type Lang = (typeof LANGS)[number];
+/** 网址里的语言段：zh 用 BCP 47 的 zh-Hans（与母站一致）；代码内部仍用 'zh' */
+export const SLUG = { fr: 'fr', en: 'en', zh: 'zh-Hans' } as const satisfies Record<Lang, string>;
+export const toLang = (slug: string | undefined): Lang => (slug === 'zh-Hans' ? 'zh' : (slug as Lang));
 export const LANG_NAMES: Record<Lang, string> = { fr: 'Français', en: 'English', zh: '中文' };
 
 export const dict = {

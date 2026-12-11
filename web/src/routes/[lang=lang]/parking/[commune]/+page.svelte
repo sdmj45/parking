@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import FeeCalc from '$lib/components/FeeCalc.svelte';
 	import { streetPoints } from '$lib/fee';
 	import { page } from '$app/state';
 	import Seo from '$lib/components/Seo.svelte';
 	import { FEE_COLOR, nowStatus } from '$lib/places';
-	import { t, type Lang } from '$lib/i18n';
+	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 	import { streetRuleFor, visitorPrices } from '$lib/seo';
 	import { statusAt } from '$lib/rules';
 	import { onMount } from 'svelte';
@@ -12,7 +13,7 @@
 	onMount(startClock);
 
 	let { data } = $props();
-	const lang = $derived(page.params.lang as Lang);
+	const lang = $derived(toLang(page.params.lang));
 	const title = $derived(`${t(lang, 'parkingIn')} ${data.commune.name}`);
 	const free = $derived(clock.t ? data.items.filter((p) => nowStatus(p, clock.t!) === 'free').length : 0);
 	const street = $derived(streetRuleFor(data.commune.name));
@@ -23,7 +24,7 @@
 <Seo {lang} path="/parking/{data.commune.slug}" {title} description={desc} />
 
 <article>
-	<a href="/{lang}">← {t(lang, 'back')}</a>
+	<a href="{base}/{SLUG[lang]}">← {t(lang, 'back')}</a>
 	<h1>{title}</h1>
 	{#if data.items.length}<p>{data.items.length} {t(lang, 'count')}{#if free} · {free} {t(lang, 'now_free').toLowerCase()}{/if}</p>{/if}
 	{#if street}
@@ -44,7 +45,7 @@
 	<ul>
 		{#each data.items as p}
 			<li>
-				<a href="/{lang}/place/{p.id}">{p.name}</a>
+				<a href="{base}/{SLUG[lang]}/place/{p.id}">{p.name}</a>
 				<span class="badge" style="background:{FEE_COLOR[p.fee]}">{t(lang, p.fee)}</span>
 				<span class="sub">{p.address ?? ''}</span>
 			</li>

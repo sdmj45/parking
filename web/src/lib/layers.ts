@@ -1,3 +1,4 @@
+import { base } from '$lib/base';
 // 按视野加载的图层（充电桩 / 无障碍车位 / 送货区）：0.05° 网格分块，只取当前视野内的格子
 export type LayerName = 'ev' | 'pmr' | 'delivery' | 'street';
 export const LAYERS: LayerName[] = ['ev', 'pmr', 'delivery', 'street'];
@@ -14,7 +15,7 @@ type Index = { cell: number; layers: Record<LayerName, { count: number; cells: s
 export type LayerFeature = { id: string; x: number; y: number; [k: string]: unknown };
 
 let indexP: Promise<Index> | null = null;
-const index = () => (indexP ??= fetch('/layers/index.json').then((r) => r.json()));
+const index = () => (indexP ??= fetch(base + '/layers/index.json').then((r) => r.json()));
 const cache = new Map<string, Promise<LayerFeature[]>>();
 
 /** 返回视野 [w,s,e,n] 内涉及的、且确有数据的格子 key */
@@ -33,7 +34,7 @@ export function loadCell(layer: LayerName, key: string): Promise<LayerFeature[]>
 	const k = `${layer}/${key}`;
 	let p = cache.get(k);
 	if (!p) {
-		p = fetch(`/layers/${k}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => { cache.delete(k); return []; });
+		p = fetch(`${base}/layers/${k}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => { cache.delete(k); return []; });
 		cache.set(k, p);
 	}
 	return p;
@@ -63,7 +64,7 @@ export const toPolygons = (fs: LayerFeature[]) => ({
 /** 市镇级收费区域（文档只写区域/价格、不列街道的市镇）：按市镇外包框匹配，多个命中取面积最小的 */
 export type CommuneZones = { n: string; b: [number, number, number, number]; z: { z: string; f: string; p?: string; h?: string; q?: string; e?: string; d?: string }[] };
 let zonesP: Promise<CommuneZones[]> | null = null;
-export const loadZones = () => (zonesP ??= fetch('/layers/commune_zones.json').then((r) => (r.ok ? r.json() : [])).catch(() => []));
+export const loadZones = () => (zonesP ??= fetch(base + '/layers/commune_zones.json').then((r) => (r.ok ? r.json() : [])).catch(() => []));
 export function zonesAt(all: CommuneZones[], x: number, y: number): CommuneZones | null {
 	const hit = all.filter((c) => x >= c.b[0] && x <= c.b[2] && y >= c.b[1] && y <= c.b[3]);
 	return hit.sort((a, b) => (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]) - (b.b[2] - b.b[0]) * (b.b[3] - b.b[1]))[0] ?? null;
