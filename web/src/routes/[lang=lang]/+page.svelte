@@ -112,9 +112,14 @@
 	const items = $derived(places.filter((p) => (type === 'all' || p.type === type) && (!freeNow || nowStatus(p) === 'free')));
 	const selected = $derived(places.find((p) => p.id === selectedId));
 	const focus = $derived<Geometry | null>(lsel ? (lsel.geom ?? { type: 'Point', coordinates: [lsel.f.x, lsel.f.y] }) : selected ? { type: 'Point', coordinates: [selected.lon, selected.lat] } : null);
+	const HOME_DESC = {
+		fr: 'Carte du stationnement à Paris et en Île-de-France : parkings, stationnement sur voirie, gratuit ou payant, places PMR et bornes de recharge.',
+		en: 'Parking map for Paris and Île-de-France: car parks, street parking, free or paid, disabled bays and EV charging points.',
+		zh: '巴黎及法兰西岛停车地图：停车场、路边停车，免费或收费一目了然，另有残障车位和充电桩。'
+	};
 </script>
 
-<Seo {lang} jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: siteName(lang), inLanguage: lang }} path="" title={siteName(lang)} description={t(lang, 'tagline')} />
+<Seo {lang} jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: siteName(lang), inLanguage: lang }} path="" title={siteName(lang)} description={HOME_DESC[lang as 'fr' | 'en' | 'zh'] ?? t(lang, 'tagline')} />
 {#if MapView}<MapView {items} {onbounds} {selectedId} onselect={(id) => { selectedId = id; lsel = null; snap = 'peek'; }} {focus} activeLayers={active} {satellite} {dest} {plan} {me} {follow} onunfollow={() => (follow = false)} onbackground={closeAll} onzoom={(z) => (zoom = z)} onstreetcount={onstreetcount} onlayerselect={(layer, f, geom) => { lsel = { layer, f, geom }; selectedId = null; snap = 'peek'; }} />{/if}
 
 <Legend {lang} />
