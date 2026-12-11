@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { CF_ANALYTICS_TOKEN } from '$lib/config';
+	import { CF_ANALYTICS_TOKEN, INDEXABLE } from '$lib/config';
 	let { children } = $props();
 </script>
 
 <svelte:head>
+	{#if !INDEXABLE}<meta name="robots" content="noindex, nofollow" />{/if}
 	{#if CF_ANALYTICS_TOKEN}<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}></script>{/if}
 </svelte:head>
 

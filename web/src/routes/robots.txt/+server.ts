@@ -1,3 +1,3 @@
-import { SITE_URL } from '$lib/config';
+import { INDEXABLE, SITE_URL } from '$lib/config';
 export const prerender = true;
-export const GET = () => new Response(`User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain' } });
+export const GET = () => new Response(`User-agent: *\n${INDEXABLE ? 'Allow' : 'Disallow'}: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain' } });

@@ -19,6 +19,8 @@ export const BBOX = { south: 41.2, north: 51.2, west: -5.6, east: 9.8 };
 export const TURNSTILE_SITEKEY: string = import.meta.env.VITE_TURNSTILE_SITEKEY || '';
 // 站点绝对地址（用于 sitemap、canonical、hreflang）；上线后在构建环境设置 VITE_SITE_URL，例如 https://xxx.pages.dev
 export const SITE_URL: string = (import.meta.env.VITE_SITE_URL || 'https://parking.pages.dev').replace(/\/$/, '');
+// 上线前全站 noindex + robots Disallow；仅正式上线时在构建环境设置 VITE_INDEXABLE=1（仓库变量 INDEXABLE）
+export const INDEXABLE: boolean = import.meta.env.VITE_INDEXABLE === '1';
 // Cloudflare Web Analytics token（公开值）；未设置则不加载任何统计脚本
 export const CF_ANALYTICS_TOKEN: string = import.meta.env.VITE_CF_ANALYTICS_TOKEN || '';
 // Mapillary 街景照片（详情页嵌入）：免费 client token（公开值）；未设置则不显示照片，只保留 Google 街景链接
