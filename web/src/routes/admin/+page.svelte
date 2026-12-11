@@ -40,13 +40,15 @@
 		} else error = `更新失败（${r.status}）`;
 	}
 	onMount(load);
+	// 退出后回到站点首页（留在 /admin 会因 401 自动跳 GitHub 登录，GitHub 已授权时又会立刻登回来）
+	async function logout() { await fetch(base + '/api/admin/logout', { method: 'POST' }); location.href = base + '/fr'; }
 </script>
 
 <svelte:head><title>Admin</title><meta name="robots" content="noindex,nofollow" /></svelte:head>
 
 <article>
 	<PublishBar />
-	<h1>纠错反馈审核</h1>
+	<h1>纠错反馈审核 <button class="logout" onclick={logout}>退出登录</button></h1>
 	<div class="tabs">
 		{#each ['new', 'accepted', 'rejected'] as s}
 			<button class:on={status === s} onclick={() => { status = s; load(); }}>{{ new: '待处理', accepted: '已采纳', rejected: '已拒绝' }[s]}</button>
@@ -77,6 +79,7 @@
 </article>
 
 <style>
+	.logout { float: right; font-size: 0.8rem; font-weight: normal; }
 	article { max-width: 44rem; margin: 0 auto; padding: 1rem; overflow: auto; height: 100%; box-sizing: border-box; }
 	.tabs, .act { display: flex; gap: 0.4rem; margin: 0.5rem 0; }
 	button { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer; font: inherit; }
