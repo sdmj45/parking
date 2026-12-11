@@ -372,3 +372,26 @@
     padding: 0 9px;
   }
 }
+@media (max-width: 480px) {
+  /* Narrow phones: keep the tool name visible next to the logo by compacting the logo and the language pill */
+  .cy-app-header .cy-header-inner {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .cy-app-header .cy-logo img {
+    height: 32px;
+  }
+  .cy-app-title {
+    flex: 1 1 0;
+    padding-left: 6px;
+    font-size: 0.9rem;
+  }
+  .cy-app-actions {
+    gap: 6px;
+  }
+  .cy-app-actions .cy-langs a {
+    min-width: 28px;
+    padding: 4px 5px;
+    font-size: 0.78rem;
+  }
+}

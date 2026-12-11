@@ -48,5 +48,4 @@
 	.drop a:hover { background: var(--cy-bg); color: var(--cy-navy); }
 	main { flex: 1; min-height: 0; position: relative; }
 	@media (max-width: 640px) { .cy-langs a { min-width: 30px; padding: 5px 6px; } }
-	@media (max-width: 420px) { .cy-app-title { display: none; } }
 </style>
