@@ -75,7 +75,7 @@ jobs:
             report) for d in $DEPTS; do python3 -I pipeline/run.py --report --dept "$d"; done ;;
             *) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90; done
                if [ -z "$DEPT_IN" ]; then  # 每日例行：额度用完后，用不耗额度的预抓取为后面的省份备好文档（每省最多 25 分钟）
-                 for d in 93 95 78 91 77; do python3 -I pipeline/run.py --dept "$d" --limit 60 --max-minutes 25 --prefetch; done
+                 for d in 93 95 78 91 77; do python3 -I pipeline/run.py --dept "$d" --limit 60 --max-minutes 12 --prefetch; done
                fi ;;
           esac
       - name: Redeploy site if new data was published
