@@ -58,6 +58,7 @@
 
 ## 站点地址与联系邮箱（SEO / 法律页）
 - 构建环境变量 `VITE_SITE_URL`：站点绝对地址（canonical、hreflang、sitemap 使用），上线后改成真实域名，默认 `https://parking.pages.dev`（占位）。
+- `VITE_INDEXABLE`（仓库变量 `INDEXABLE`）：不设时全站 `noindex,nofollow` + robots `Disallow: /`；仅正式上线时设为 `1`。
 - `VITE_CONTACT_EMAIL`：法律页显示的联系邮箱，未设置则不显示。
 - sitemap：`/sitemap.xml`，robots：`/robots.txt`（构建时生成）。
 
