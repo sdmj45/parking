@@ -5,6 +5,12 @@ import type { Schedule } from './rules';
 export const slugify = (s: string) =>
 	s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+/**
+ * 新域名起步只收录巴黎 20 个区的落地页（WC Near 教训：一上来大量模板页会被整站降权）。
+ * 其余市镇页和所有地点详情页一律 noindex,follow，也不进 sitemap；以后逐步放开就改这里。
+ */
+export const indexedCommune = (slug: string) => /^paris-([1-9]|1[0-9]|20)$/.test(slug);
+
 export const communeSlug = (commune?: string) => (commune ? slugify(commune.replace(/（.*?）|\(.*?\)/g, '')) : '');
 
 export const ALL_LANGS = LANGS;

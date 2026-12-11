@@ -41,7 +41,7 @@
 	const host = (u: string) => { try { return new URL(u).hostname; } catch { return u; } };
 </script>
 
-<Seo {lang} jsonld={ld} path="/place/{p.id}" title={p.name} description="{p.name} — {p.commune ?? ''} · {t(lang, p.fee)} · {t(lang, 'tagline')}" />
+<Seo {lang} noindex jsonld={ld} path="/place/{p.id}" title={p.name} description="{p.name} — {p.commune ?? ''} · {t(lang, p.fee)} · {t(lang, 'tagline')}" />
 
 <article>
 	<a href="{base}/{SLUG[lang]}">← {t(lang, 'back')}</a>
