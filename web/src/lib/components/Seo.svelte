@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { LANGS, SLUG, type Lang } from '$lib/i18n';
-	import { siteName, SITE_URL } from '$lib/config';
+	import { siteName, SITE_URL, INDEXABLE } from '$lib/config';
 	// path：不含语言前缀的路径，例如 "" 、"/legal"、"/place/xxx"
-	let { lang, path, title, description, jsonld }: { lang: string; path: string; title: string; description: string; jsonld?: object } = $props();
+	// noindex：模板页（详情页等）即使正式上线也不收录，但链接照常跟随
+	let { lang, path, title, description, jsonld, noindex = false }: { lang: string; path: string; title: string; description: string; jsonld?: object; noindex?: boolean } = $props();
 	// JSON-LD 注入 <script>：转义 < 防止提前结束标签
 	const ld = $derived(jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : '');
 	const name = $derived(siteName(lang));
@@ -11,6 +12,7 @@
 
 <svelte:head>
 	<title>{full}</title>
+	{#if INDEXABLE && noindex}<meta name="robots" content="noindex, follow" />{/if}
 	<meta name="description" content={description} />
 	<link rel="canonical" href="{SITE_URL}/{SLUG[lang as Lang] ?? lang}{path}" />
 	{#each LANGS as l}<link rel="alternate" hreflang={SLUG[l]} href="{SITE_URL}/{SLUG[l]}{path}" />{/each}

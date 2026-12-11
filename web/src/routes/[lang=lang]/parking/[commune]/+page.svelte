@@ -4,6 +4,7 @@
 	import { streetPoints } from '$lib/fee';
 	import { page } from '$app/state';
 	import Seo from '$lib/components/Seo.svelte';
+	import { indexedCommune } from '$lib/seo';
 	import { FEE_COLOR, nowStatus } from '$lib/places';
 	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 	import { streetRuleFor, visitorPrices } from '$lib/seo';
@@ -21,7 +22,7 @@
 	const desc = $derived(data.items.length ? `${title} — ${data.items.length} ${t(lang, 'count')}, ${t(lang, 'tagline')}` : `${street?.label ?? title} — ${street?.note.split('. ')[0] ?? ''}`);
 </script>
 
-<Seo {lang} path="/parking/{data.commune.slug}" {title} description={desc} />
+<Seo {lang} noindex={!indexedCommune(data.commune.slug)} path="/parking/{data.commune.slug}" {title} description={desc} />
 
 <article>
 	<a href="{base}/{SLUG[lang]}">← {t(lang, 'back')}</a>
