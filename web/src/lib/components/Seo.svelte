@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { LANGS, SLUG, type Lang } from '$lib/i18n';
-	import { siteName, SITE_URL, INDEXABLE } from '$lib/config';
+	import { siteName, brandTag, SITE_URL, INDEXABLE } from '$lib/config';
 	// path：不含语言前缀的路径，例如 "" 、"/legal"、"/place/xxx"
 	// noindex：模板页（详情页等）即使正式上线也不收录，但链接照常跟随
 	let { lang, path, title, description, jsonld, noindex = false }: { lang: string; path: string; title: string; description: string; jsonld?: object; noindex?: boolean } = $props();
 	// JSON-LD 注入 <script>：转义 < 防止提前结束标签
 	const ld = $derived(jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : '');
 	const name = $derived(siteName(lang));
-	const full = $derived(title === name ? title : `${title} · ${name}`);
+	const full = $derived(`${title === name ? title : `${title} · ${name}`} · ${brandTag(lang)}`);
 </script>
 
 <svelte:head>

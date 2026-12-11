@@ -6,6 +6,8 @@ export const siteName = (lang: string = 'en'): string => {
 	const use = USE[lang as keyof typeof USE] ?? USE.en;
 	return BRAND ? `${BRAND} ${use}` : use;
 };
+/** 页面 <title> 末尾的母品牌（中文带别名） */
+export const brandTag = (lang: string): string => (lang === 'zh' || lang === 'zh-Hans' ? 'Couyaya 酷丫丫' : 'Couyaya');
 /** 与语言无关的场合（llms.txt、数据署名）使用英文名 */
 export const SITE_NAME: string = siteName('en');
 // 底图：默认用 OpenFreeMap（基于 OpenStreetMap，免费、无需密钥、无流量限制）的 Liberty 风格；
