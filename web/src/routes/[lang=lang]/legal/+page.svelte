@@ -25,5 +25,5 @@
 <style>
 	article { max-width: 44rem; margin: 0 auto; padding: 1rem; overflow: auto; height: 100%; box-sizing: border-box; line-height: 1.55; }
 	h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 1.5rem; }
-	.upd { color: #6b7280; font-size: 0.85rem; }
+	.upd { color: #687786; font-size: 0.85rem; }
 </style>

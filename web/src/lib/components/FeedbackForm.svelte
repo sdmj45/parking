@@ -74,8 +74,8 @@
 	form { display: flex; flex-direction: column; gap: 0.5rem; max-width: 28rem; margin-top: 0.5rem; }
 	textarea, input, select { font: inherit; padding: 0.4rem; }
 	.hp { position: absolute; left: -9999px; }
-	.muted { color: #6b7280; font-size: 0.9rem; } .err { color: #dc2626; }
-	summary { cursor: pointer; color: #1d4ed8; }
-	.send { align-self: stretch; padding: 0.8rem 1.2rem; font: inherit; font-size: 1.05rem; font-weight: 700; color: #fff; background: #1d4ed8; border: 0; border-radius: 0.75rem; cursor: pointer; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.3); }
-	.send:hover:not(:disabled) { background: #1e40af; } .send:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+	.muted { color: #687786; font-size: 0.9rem; } .err { color: #dc2626; }
+	summary { cursor: pointer; color: #12365b; }
+	.send { align-self: stretch; padding: 0.8rem 1.2rem; font: inherit; font-size: 1.05rem; font-weight: 700; color: #fff; background: #12365b; border: 0; border-radius: 0.75rem; cursor: pointer; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.3); }
+	.send:hover:not(:disabled) { background: #0d2945; } .send:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 </style>

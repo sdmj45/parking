@@ -12,7 +12,7 @@ export const GET = () =>
 			description: 'Parking map: Paris & Île-de-France',
 			display: 'standalone',
 			background_color: '#ffffff',
-			theme_color: '#1d4ed8',
+			theme_color: '#12365b',
 			icons: [
 				{ src: `${base}/icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
 				{ src: `${base}/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },

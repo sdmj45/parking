@@ -68,7 +68,7 @@
 		const f = focus;
 		if (!f || !map || f.n === lastFocus) return;
 		lastFocus = f.n;
-		marker?.remove(); marker = new maplibregl.Marker({ color: '#1d4ed8' }).setLngLat([f.lon, f.lat]).addTo(map);
+		marker?.remove(); marker = new maplibregl.Marker({ color: '#12365b' }).setLngLat([f.lon, f.lat]).addTo(map);
 		const v = viewFor([], f);
 		if (v && 'center' in v) map.flyTo({ center: v.center, zoom: 17, duration: 500 });
 	});
@@ -94,7 +94,7 @@
 			const hit = map!.queryRenderedFeatures(e.point, { layers: ['st-line-hit', 'st-line', 'st-pt', 'st-poly'] })[0];
 			const f = hit ? feats.get(String(hit.properties?.id)) : undefined;
 			if (f) { onpick(f); return; }
-			marker?.remove(); marker = new maplibregl.Marker({ color: '#1d4ed8' }).setLngLat(e.lngLat).addTo(map!);
+			marker?.remove(); marker = new maplibregl.Marker({ color: '#12365b' }).setLngLat(e.lngLat).addTo(map!);
 			onarea(e.lngLat.lat, e.lngLat.lng);
 		});
 		for (const id of ['st-line-hit', 'st-pt', 'st-poly']) {
@@ -107,11 +107,11 @@
 
 <div class="map" bind:this={el}></div>
 <p class="legend">
-	<i style="background:#ea580c"></i>收费 <i style="background:#16a34a"></i>免费 <i style="background:#6b7280"></i>待核实 · 与前台同一套路边停车图层
+	<i style="background:#ea580c"></i>收费 <i style="background:#16a34a"></i>免费 <i style="background:#687786"></i>待核实 · 与前台同一套路边停车图层
 	{#if zoom < MIN_ZOOM}<b>· 放大到 14 级以上才显示路边停车</b>{:else if loading}· 加载中…{/if}
 </p>
 
 <style>
-	.map { height: min(60vh, 520px); border-radius: 0.5rem; border: 1px solid #e5e7eb; margin: 0.5rem 0; }
-	.legend { font-size: 0.8rem; color: #6b7280; margin: 0; } i { display: inline-block; width: 1.4rem; height: 0.4rem; border-radius: 2px; margin: 0 0.2rem 0 0.6rem; vertical-align: middle; } b { color: #b45309; }
+	.map { height: min(60vh, 520px); border-radius: 0.5rem; border: 1px solid #e3e8ee; margin: 0.5rem 0; }
+	.legend { font-size: 0.8rem; color: #687786; margin: 0; } i { display: inline-block; width: 1.4rem; height: 0.4rem; border-radius: 2px; margin: 0 0.2rem 0 0.6rem; vertical-align: middle; } b { color: #b45309; }
 </style>

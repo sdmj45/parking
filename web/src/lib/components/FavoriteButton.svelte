@@ -15,6 +15,6 @@
 {/if}
 
 <style>
-	.fav { font: inherit; border: 1px solid #9ca3af; background: #fff; border-radius: 0.4rem; padding: 0.25rem 0.6rem; cursor: pointer; min-height: 32px; }
+	.fav { font: inherit; border: 1px solid #8a97a3; background: #fff; border-radius: 0.4rem; padding: 0.25rem 0.6rem; cursor: pointer; min-height: 32px; }
 	.fav[aria-pressed='true'] { background: #fef3c7; border-color: #b45309; }
 </style>

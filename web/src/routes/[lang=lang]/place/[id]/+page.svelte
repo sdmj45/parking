@@ -81,5 +81,5 @@
 	.badge { color: #fff; border-radius: 0.3rem; padding: 0.1rem 0.5rem; font-size: 0.8rem; vertical-align: middle; }
 	.now { font-weight: 600; }
 	dl { display: grid; grid-template-columns: 8rem 1fr; gap: 0.5rem 1rem; }
-	dt { color: #6b7280; } dd { margin: 0; }
+	dt { color: #687786; } dd { margin: 0; }
 </style>

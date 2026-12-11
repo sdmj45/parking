@@ -36,8 +36,8 @@
 {/if}
 
 <style>
-	.rem { margin: 0.75rem 0; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 0.4rem; }
+	.rem { margin: 0.75rem 0; padding: 0.5rem; border: 1px solid #cfd7e0; border-radius: 0.4rem; }
 	.row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.4rem 0; }
 	select, button { font: inherit; min-height: 32px; }
-	.sub { color: #4b5563; font-size: 0.85rem; } .x { min-width: 32px; }
+	.sub { color: #526170; font-size: 0.85rem; } .x { min-width: 32px; }
 </style>

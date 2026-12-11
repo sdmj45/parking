@@ -56,9 +56,9 @@
 {/if}
 
 <style>
-	.rev { margin: 1rem 0; padding-top: 0.5rem; border-top: 1px solid #d1d5db; }
+	.rev { margin: 1rem 0; padding-top: 0.5rem; border-top: 1px solid #cfd7e0; }
 	h2 { font-size: 1.1rem; } .item p { margin: 0.2rem 0 0.6rem; } .stars { color: #b45309; }
 	.form { display: grid; gap: 0.4rem; max-width: 30rem; } textarea, select, button { font: inherit; }
-	.btn, button { border: 1px solid #9ca3af; border-radius: 0.4rem; padding: 0.3rem 0.7rem; background: #fff; color: inherit; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; cursor: pointer; }
-	.link { border: none; justify-self: start; text-decoration: underline; } .sub { color: #4b5563; font-size: 0.85rem; }
+	.btn, button { border: 1px solid #8a97a3; border-radius: 0.4rem; padding: 0.3rem 0.7rem; background: #fff; color: inherit; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; cursor: pointer; }
+	.link { border: none; justify-self: start; text-decoration: underline; } .sub { color: #526170; font-size: 0.85rem; }
 </style>

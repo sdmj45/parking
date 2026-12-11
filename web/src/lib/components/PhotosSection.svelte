@@ -70,8 +70,8 @@
 {/if}
 
 <style>
-	.ph { margin: 1rem 0; padding-top: 0.5rem; border-top: 1px solid #d1d5db; } h2 { font-size: 1.1rem; }
-	.grid { display: flex; flex-wrap: wrap; gap: 0.5rem; } img { object-fit: cover; border-radius: 0.4rem; background: #e5e7eb; }
-	.btn { border: 1px solid #9ca3af; border-radius: 0.4rem; padding: 0.3rem 0.7rem; text-decoration: none; color: inherit; min-height: 32px; display: inline-flex; align-items: center; }
-	.sub { color: #4b5563; font-size: 0.85rem; } .up { display: block; margin: 0.5rem 0; }
+	.ph { margin: 1rem 0; padding-top: 0.5rem; border-top: 1px solid #cfd7e0; } h2 { font-size: 1.1rem; }
+	.grid { display: flex; flex-wrap: wrap; gap: 0.5rem; } img { object-fit: cover; border-radius: 0.4rem; background: #e3e8ee; }
+	.btn { border: 1px solid #8a97a3; border-radius: 0.4rem; padding: 0.3rem 0.7rem; text-decoration: none; color: inherit; min-height: 32px; display: inline-flex; align-items: center; }
+	.sub { color: #526170; font-size: 0.85rem; } .up { display: block; margin: 0.5rem 0; }
 </style>

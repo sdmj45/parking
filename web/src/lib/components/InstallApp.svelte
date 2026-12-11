@@ -25,11 +25,14 @@
 </script>
 
 {#if show}
-	<button class="inst" onclick={install}>⬇ {t(lang, 'install')}</button>
+	<button class="inst" onclick={install} aria-label={t(lang, 'install')} title={t(lang, 'install')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 10l5 5 5-5M5 21h14"/></svg><span>{t(lang, 'install')}</span></button>
 	{#if hint}<div class="hint" role="status">{ios ? t(lang, 'iosInstall') : t(lang, 'installManual')}</div>{/if}
 {/if}
 
 <style>
-	.inst { color: #fff; background: rgb(255 255 255 / 0.18); border: 1px solid rgb(255 255 255 / 0.5); border-radius: 999px; padding: 0.25rem 0.7rem; font: inherit; font-size: 0.85rem; cursor: pointer; margin-left: 0.25rem; }
-	.hint { position: absolute; top: 100%; left: 0.5rem; right: 0.5rem; z-index: 5; background: #111827; color: #fff; padding: 0.6rem 0.8rem; border-radius: 0.5rem; font-size: 0.9rem; }
+	.inst { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; color: var(--cy-navy); background: var(--cy-surface); border: 1px solid var(--cy-border); border-radius: var(--cy-radius-sm); padding: 0 12px; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+	.inst:hover { background: var(--cy-bg); }
+	.inst svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+	@media (max-width: 640px) { .inst { padding: 0 9px; } .inst span { display: none; } }
+	.hint { position: absolute; top: 100%; left: 0.5rem; right: 0.5rem; z-index: 5; background: var(--cy-navy); color: #fff; padding: 0.6rem 0.8rem; border-radius: 0.5rem; font-size: 0.9rem; }
 </style>
