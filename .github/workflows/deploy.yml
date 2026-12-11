@@ -1,5 +1,6 @@
-name: Deploy to Cloudflare Pages
-# 每次合并到 main 自动部署。首次运行会创建 Pages 项目和 D1 数据库（已存在则跳过）。
+name: Deploy to Cloudflare Workers
+# 每次合并到 main 自动部署到 Worker（站点挂在母站 couyaya.com/parking/ 下）。首次运行会创建 D1 数据库（已存在则跳过）。
+# 旧的 Pages 项目只保留一个 301 跳转到新地址（见最后一步）。
 # 仓库 Secrets 里没有 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 时，只打印提示并成功退出。
 on:
   push:
@@ -16,7 +17,10 @@ permissions:
   contents: read
 
 env:
-  PROJECT: parking
+  PROJECT: parking          # 旧 Pages 项目（只做 301 跳转）
+  WORKER: parking-web       # Worker 名
+  ROUTE: ${{ vars.ROUTE || 'couyaya.com/parking/*' }}
+  ZONE: ${{ vars.ZONE || 'couyaya.com' }}
   D1_NAME: parking
   WRANGLER: wrangler@4.169.0
 
@@ -84,11 +88,22 @@ jobs:
           fi
           [ -n "$ID" ] || { echo "::error::无法获取 D1 数据库 ID（令牌权限是否包含 D1: Edit？）"; exit 1; }
           echo "id=$ID" >> "$GITHUB_OUTPUT"
-          # 运行时生成 wrangler.toml：D1 绑定名固定为 DB（函数里用 env.DB）
+          # 运行时生成 wrangler.toml（Worker）：静态资源在 dist/（站点在 dist/parking/），只有 /parking/api/* 先进 Worker；
+          # D1 绑定名固定为 DB（函数里用 env.DB）
           cat > wrangler.toml <<TOML
-          name = "$PROJECT"
-          pages_build_output_dir = "build"
+          name = "$WORKER"
+          main = "worker/index.ts"
           compatibility_date = "2025-01-01"
+          workers_dev = true
+
+          [assets]
+          directory = "dist"
+          run_worker_first = ["/parking/api/*"]
+          not_found_handling = "404-page"
+
+          [[routes]]
+          pattern = "$ROUTE"
+          zone_name = "$ZONE"
 
           [[d1_databases]]
           binding = "DB"
@@ -157,6 +172,9 @@ jobs:
         run: |
           npm ci
           npm run build
+          # 站点挂在 /parking/ 下：构建产物放进 dist/parking/；旧的 /zh 路径 301 到 /zh-Hans；workers.dev 根路径跳到 /parking/
+          rm -rf dist && mkdir -p dist && cp -R build dist/parking
+          printf '%s\n' '/  /parking/  302' '/parking/zh  /parking/zh-Hans  301' '/parking/zh/*  /parking/zh-Hans/:splat  301' > dist/_redirects
 
       - name: Verify layers in build output (admin overrides)
         # 诊断：构建产物里带 ov 标记的街段要素（后台修改叠加结果）。失败不阻断部署。
@@ -174,6 +192,18 @@ jobs:
           print("构建产物中带 ov 标记的要素：", n)
           PY
 
+      - name: Deploy
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes "$WRANGLER" deploy | tee deploy.log
+          echo "### 已部署" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://${ROUTE%/\*}/" >> "$GITHUB_STEP_SUMMARY"
+          grep -Eo 'https://[^ ]+\.workers\.dev' deploy.log | tail -n1 >> "$GITHUB_STEP_SUMMARY" || true
+
       - name: Set runtime secrets (only those configured)
         if: steps.gate.outputs.ready == 'true'
         working-directory: web
@@ -185,7 +215,7 @@ jobs:
           ADMIN_GITHUB_CLIENT_SECRET: ${{ secrets.ADMIN_GITHUB_CLIENT_SECRET }}
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
           ADMIN_GITHUB_IDS: ${{ secrets.ADMIN_GITHUB_IDS }}
-          # Actions 的 secret 名不能以 GITHUB_ 开头，所以这里用别名，写入 Pages 时再换回运行时需要的名字
+          # Actions 的 secret 名不能以 GITHUB_ 开头，所以这里用别名，写入 Worker 时再换回运行时需要的名字
           OAUTH_GITHUB_CLIENT_ID: ${{ secrets.OAUTH_GITHUB_CLIENT_ID }}
           OAUTH_GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
@@ -197,19 +227,22 @@ jobs:
             NAME="${PAIR%%:*}"; SRC="${PAIR##*:}"
             VAL="${!SRC}"
             if [ -n "$VAL" ]; then
-              printf %s "$VAL" | npx --yes "$WRANGLER" pages secret put "$NAME" --project-name "$PROJECT"
+              printf %s "$VAL" | npx --yes "$WRANGLER" secret put "$NAME"
             else
               echo "未配置 $NAME，跳过（对应功能保持关闭）"
             fi
           done
 
-      - name: Deploy
+      - name: Old Pages site → 301 to the new address
+        # 旧地址（parking-eee.pages.dev、parking.couyaya.com）只保留跳转；不带 functions，不消耗请求额度
         if: steps.gate.outputs.ready == 'true'
-        working-directory: web
+        working-directory: ${{ runner.temp }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --yes "$WRANGLER" pages deploy build --project-name "$PROJECT" --branch main --commit-dirty=true | tee deploy.log
-          echo "### 已部署" >> "$GITHUB_STEP_SUMMARY"
-          grep -Eo 'https://[^ ]+\.pages\.dev' deploy.log | tail -n1 >> "$GITHUB_STEP_SUMMARY" || true
+          NEW="https://${ROUTE%/\*}"
+          mkdir -p pages-redirect
+          printf '%s\n' "/zh  $NEW/zh-Hans  301" "/zh/*  $NEW/zh-Hans/:splat  301" "/*  $NEW/:splat  301" > pages-redirect/_redirects
+          printf '<!doctype html><meta http-equiv="refresh" content="0; url=%s/">\n' "$NEW" > pages-redirect/index.html
+          npx --yes "$WRANGLER" pages deploy pages-redirect --project-name "$PROJECT" --branch main --commit-dirty=true

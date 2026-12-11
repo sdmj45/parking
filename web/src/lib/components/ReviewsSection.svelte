@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { onMount } from 'svelte';
 	import { feature } from '$lib/features';
-	import { t, type Lang } from '$lib/i18n';
+	import { t, type Lang, SLUG } from '$lib/i18n';
 
 	let { placeId, lang }: { placeId: string; lang: Lang } = $props();
 	type Rev = { rating: number; comment: string; name: string; created_at: string };
@@ -14,7 +15,7 @@
 
 	async function load() {
 		try {
-			const [r, m] = await Promise.all([fetch(`/api/reviews?place_id=${encodeURIComponent(placeId)}`), fetch('/api/auth/me')]);
+			const [r, m] = await Promise.all([fetch(`${base}/api/reviews?place_id=${encodeURIComponent(placeId)}`), fetch(base + '/api/auth/me')]);
 			if (!r.ok || !m.ok) { unavailable = true; return; }
 			data = await r.json(); me = await m.json();
 		} catch { unavailable = true; }
@@ -22,12 +23,12 @@
 	onMount(() => { if (feature('reviews')) load(); });
 	async function send() {
 		msg = '';
-		const r = await fetch('/api/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ place_id: placeId, rating, comment }) });
+		const r = await fetch(base + '/api/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ place_id: placeId, rating, comment }) });
 		msg = r.ok ? t(lang, 'revPending') : r.status === 429 ? t(lang, 'revLimit') : r.status === 401 ? t(lang, 'revLogin') : t(lang, 'revError');
 		if (r.ok) comment = '';
 	}
-	async function logout() { await fetch('/api/auth/logout', { method: 'POST' }); await load(); }
-	const ret = $derived(encodeURIComponent(`/${lang}/place/${placeId}`));
+	async function logout() { await fetch(base + '/api/auth/logout', { method: 'POST' }); await load(); }
+	const ret = $derived(encodeURIComponent(`${base}/${SLUG[lang]}/place/${placeId}`));
 	const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
 </script>
 
@@ -48,7 +49,7 @@
 			</div>
 		{:else if me}
 			<p class="sub">{t(lang, 'revLogin')}</p>
-			{#each me.providers as p}<a class="btn" href="/api/auth/login?provider={p}&return={ret}">{p === 'github' ? 'GitHub' : 'Google'}</a> {/each}
+			{#each me.providers as p}<a class="btn" href="{base}/api/auth/login?provider={p}&return={ret}">{p === 'github' ? 'GitHub' : 'Google'}</a> {/each}
 		{/if}
 		<p class="sub">{t(lang, 'revNote')}</p>
 	</section>

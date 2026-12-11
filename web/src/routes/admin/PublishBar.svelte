@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { onMount } from 'svelte';
 	let pending = $state(0), last = $state<string | null>(null), configured = $state(true);
 	let busy = $state(false), msg = $state(''), err = $state('');
 
 	async function load() {
 		try {
-			const r = await fetch('/api/admin/publish');
+			const r = await fetch(base + '/api/admin/publish');
 			if (!r.ok) return;
 			const j = await r.json();
 			pending = j.pending; last = j.last_published; configured = j.configured;
@@ -14,7 +15,7 @@
 	async function publish() {
 		busy = true; err = ''; msg = '';
 		try {
-			const r = await fetch('/api/admin/publish', { method: 'POST' });
+			const r = await fetch(base + '/api/admin/publish', { method: 'POST' });
 			if (r.ok) msg = '已触发发布，约几分钟后前台生效';
 			else err = r.status === 503 ? '未配置发布令牌（DISPATCH_TOKEN / DISPATCH_REPO），见 docs/deploy.md' : `发布失败（${r.status}）`;
 		} catch { err = '发布失败（网络错误）'; }

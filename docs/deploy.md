@@ -12,7 +12,9 @@
 3. **添加到 GitHub**：仓库 sdmj45/parking → Settings → Secrets and variables → Actions → New repository secret，添加：
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
-4. 到 Actions → Deploy to Cloudflare Pages → Run workflow 手动跑一次；成功后运行摘要里有 `*.pages.dev` 地址。
+4. 到 Actions → Deploy to Cloudflare Workers → Run workflow 手动跑一次；站点在 `https://couyaya.com/parking/`（Worker `parking-web`，路由 `couyaya.com/parking/*`，可用仓库变量 `ROUTE`/`ZONE` 覆盖）。API 令牌需要：Workers Scripts: Edit、Workers Routes: Edit（couyaya.com）、D1: Edit、R2: Edit、Cloudflare Pages: Edit（旧 Pages 项目只做 301 跳转）。
+
+**站点结构（2026-12-11 起）**：静态资源在 `dist/parking/`；只有 `/parking/api/*` 进 Worker（`web/worker/index.ts` 路由表，复用 `web/functions/` 的处理函数，`/api/admin/*` 先经 `_middleware`）。旧地址 `parking-eee.pages.dev`、`parking.couyaya.com` 以及 `/parking/zh/*` 均 301 到新地址。`SITE_URL` 设为 `https://couyaya.com/parking`。
 
 ### 可选：构建变量（Settings → Secrets and variables → Actions → **Variables** 标签）
 `BRAND_NAME`、`SITE_URL`（上线后的真实地址）、`PMTILES_URL`、`TURNSTILE_SITEKEY`、`CONTACT_EMAIL`、`CF_ANALYTICS_TOKEN`；未设置则用代码默认值。
@@ -75,7 +77,7 @@
 Cloudflare → Web Analytics 新建站点，把 token 设为构建变量 `VITE_CF_ANALYTICS_TOKEN`；不设置则不加载任何统计脚本。法律页已说明"如启用，仅用无 Cookie 的聚合统计"。
 
 ### 错误监控
-不引入第三方 SDK。服务端（Pages Functions）错误在 Cloudflare 控制台 → Pages 项目 → Functions → Real-time logs 查看；前端暂无错误上报（需要时再加，默认关闭）。
+不引入第三方 SDK。服务端（Worker `parking-web`）错误在 Cloudflare 控制台 → Workers → parking-web → Logs 查看；前端暂无错误上报（需要时再加，默认关闭）。
 
 ## 底图与卫星图
 - 默认底图：OpenFreeMap Liberty（基于 OpenStreetMap，免费、无密钥、无流量限制，署名由地图右下角自动显示）。

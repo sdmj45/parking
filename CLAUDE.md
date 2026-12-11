@@ -2,7 +2,7 @@
 
 ## 项目定位与技术栈
 - parking：巴黎及法兰西岛停车位地图网站（网页 + PWA，免费）。
-- 技术栈：SvelteKit 3（adapter-static）+ MapLibre，部署 Cloudflare Pages；Node 22。路径 /fr /en /zh。
+- 技术栈：SvelteKit 3（adapter-static）+ MapLibre，部署 Cloudflare Workers（静态资源 + `web/worker/index.ts` 只处理 `/parking/api/*`，复用 `web/functions/` 的处理函数）；站点挂在母站 `couyaya.com/parking/` 下（kit `paths.base`，`BASE_PATH` 可覆盖）；Node 22。路径 /parking/fr /parking/en /parking/zh-Hans（代码内部语言码仍为 `zh`，网址段见 `SLUG`）。
 
 ## 核心目录结构（一级）
 - `web/` — SvelteKit 前端（数据在 `web/src/lib/data/places.json`）

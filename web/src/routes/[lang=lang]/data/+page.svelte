@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	let { data } = $props();
 		import { page } from '$app/state';
 	import Seo from '$lib/components/Seo.svelte';
 	import { SITE_NAME, siteName } from '$lib/config';
-	import { t, type Lang } from '$lib/i18n';
+	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 
-	const lang = $derived(page.params.lang as Lang);
+	const lang = $derived(toLang(page.params.lang));
 	const L = $derived({
 		fr: { title: 'Données ouvertes', intro: `Téléchargez la base des lieux de stationnement de ${siteName('fr')} (${data.count} lieux). Licence ODbL 1.0 : vous pouvez copier, adapter et redistribuer à condition de citer la source et de partager sous la même licence.`, attr: 'Attribution à reprendre', fields: 'Chaque ligne comporte sources, date de vérification et niveau de fiabilité. Les champs inconnus sont vides.' },
 		en: { title: 'Open data', intro: `Download the ${siteName('en')} parking database (${data.count} places). ODbL 1.0 licence: you may copy, adapt and redistribute provided you credit the source and share alike.`, attr: 'Attribution to use', fields: 'Every row has sources, check date and confidence level. Unknown fields are empty.' },
@@ -17,17 +18,17 @@
 <Seo {lang} path="/data" title={c.title} description={c.intro} />
 
 <article>
-	<a href="/{lang}">← {t(lang, 'back')}</a>
+	<a href="{base}/{SLUG[lang]}">← {t(lang, 'back')}</a>
 	<h1>{c.title}</h1>
 	<p>{c.intro}</p>
 	<ul>
-		<li><a href="/data/places.geojson" download>places.geojson</a></li>
-		<li><a href="/data/places.csv" download>places.csv</a></li>
+		<li><a href="{base}/data/places.geojson" download>places.geojson</a></li>
+		<li><a href="{base}/data/places.csv" download>places.csv</a></li>
 	</ul>
 	<p>{c.fields}</p>
 	<h2>{c.attr}</h2>
 	<pre>{SITE_NAME}, ODbL 1.0 — contains OpenStreetMap data © OpenStreetMap contributors; City of Paris, Île-de-France Mobilités, data.gouv.fr</pre>
-	<p><a href="/{lang}/legal">{t(lang, 'legal')}</a></p>
+	<p><a href="{base}/{SLUG[lang]}/legal">{t(lang, 'legal')}</a></p>
 </article>
 
 <style>

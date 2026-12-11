@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { onMount } from 'svelte';
 	import { feature } from '$lib/features';
 	type P = { id: string; place_id: string; bytes: number; status: string; name: string; created_at: string };
@@ -7,13 +8,13 @@
 	let error = $state('');
 	async function load() {
 		error = '';
-		const r = await fetch(`/api/admin/photos?status=${status}`);
+		const r = await fetch(`${base}/api/admin/photos?status=${status}`);
 		if (!r.ok) { error = `加载失败（${r.status}）`; items = []; return; }
 		items = (await r.json()).items;
 	}
 	async function set(id: string, to: string) {
 		if (to === 'rejected' && !confirm('拒绝会删除图片文件，无法恢复。继续？')) return;
-		const r = await fetch('/api/admin/photos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, status: to }) });
+		const r = await fetch(base + '/api/admin/photos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, status: to }) });
 		if (r.ok) items = items.filter((i) => i.id !== id); else error = `更新失败（${r.status}）`;
 	}
 	onMount(() => { if (feature('photos')) load(); });
@@ -27,8 +28,8 @@
 		<div class="grid">
 			{#each items as p (p.id)}
 				<div class="card">
-					{#if p.status !== 'rejected'}<img src="/api/admin/photos?file={p.id}" alt="待审核照片" width="200" height="150" />{:else}<div class="gone">已删除</div>{/if}
-					<div class="sub">{p.name} · <a href="/fr/place/{p.place_id}" target="_blank" rel="noopener">{p.place_id}</a> · {Math.round(p.bytes / 1024)} KB · {p.created_at}</div>
+					{#if p.status !== 'rejected'}<img src="{base}/api/admin/photos?file={p.id}" alt="待审核照片" width="200" height="150" />{:else}<div class="gone">已删除</div>{/if}
+					<div class="sub">{p.name} · <a href="{base}/fr/place/{p.place_id}" target="_blank" rel="noopener">{p.place_id}</a> · {Math.round(p.bytes / 1024)} KB · {p.created_at}</div>
 					<div class="act">
 						{#if p.status === 'pending'}<button onclick={() => set(p.id, 'approved')}>通过</button>{/if}
 						{#if p.status !== 'rejected'}<button onclick={() => set(p.id, 'rejected')}>拒绝并删除</button>{/if}

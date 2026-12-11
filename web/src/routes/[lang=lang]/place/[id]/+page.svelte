@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { page } from '$app/state';
 	import { FEE_COLOR, nowStatus } from '$lib/places';
 	import { nextChange } from '$lib/rules';
 	import { onMount } from 'svelte';
 	import { clock, startClock } from '$lib/now.svelte';
-	import { t, type Lang } from '$lib/i18n';
+	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 	import FeedbackForm from '$lib/components/FeedbackForm.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import FeeCalc from '$lib/components/FeeCalc.svelte';
@@ -20,7 +21,7 @@
 
 	let { data } = $props();
 	const p = $derived(data.place);
-	const lang = $derived(page.params.lang as Lang);
+	const lang = $derived(toLang(page.params.lang));
 	const na = $derived(t(lang, 'noData'));
 	const rates = $derived(Object.entries(p.rate ?? {}));
 	onMount(startClock);
@@ -29,7 +30,7 @@
 	const fmtTime = (d: Date) => d.toLocaleString(lang, { timeZone: 'Europe/Paris', weekday: 'short', hour: '2-digit', minute: '2-digit' });
 	// schema.org：只写有依据的字段；免费与否仅在 fee 明确为 free 时标注
 	const ld = $derived({
-		'@context': 'https://schema.org', '@type': 'ParkingFacility', name: p.name, url: `${SITE_URL}/${lang}/place/${p.id}`,
+		'@context': 'https://schema.org', '@type': 'ParkingFacility', name: p.name, url: `${SITE_URL}/${SLUG[lang]}/place/${p.id}`,
 		geo: { '@type': 'GeoCoordinates', latitude: p.lat, longitude: p.lon },
 		address: { '@type': 'PostalAddress', ...(p.address ? { streetAddress: p.address } : {}), ...(p.commune ? { addressLocality: p.commune } : {}), addressCountry: 'FR' },
 		...(p.spaces ? { maximumAttendeeCapacity: p.spaces } : {}),
@@ -43,8 +44,8 @@
 <Seo {lang} jsonld={ld} path="/place/{p.id}" title={p.name} description="{p.name} — {p.commune ?? ''} · {t(lang, p.fee)} · {t(lang, 'tagline')}" />
 
 <article>
-	<a href="/{lang}">← {t(lang, 'back')}</a>
-	{#if p.commune && communeSlug(p.commune)}<div><a href="/{lang}/parking/{communeSlug(p.commune)}">{t(lang, 'parkingIn')} {p.commune}</a></div>{/if}
+	<a href="{base}/{SLUG[lang]}">← {t(lang, 'back')}</a>
+	{#if p.commune && communeSlug(p.commune)}<div><a href="{base}/{SLUG[lang]}/parking/{communeSlug(p.commune)}">{t(lang, 'parkingIn')} {p.commune}</a></div>{/if}
 	<h1>{p.name} <span class="badge" style="background:{FEE_COLOR[p.fee]}">{t(lang, p.fee)}</span></h1>
 	<p class="now">{#if st}{t(lang, 'now_' + st)}{/if}{#if nc} · {t(lang, 'until')} {fmtTime(nc.at)} ({t(lang, 'now_' + nc.status)}){/if}</p>
 	<NavButtons lat={p.lat} lon={p.lon} {lang} />

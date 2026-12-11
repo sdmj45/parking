@@ -1,3 +1,4 @@
+import { base } from '$lib/base';
 // 目的地搜索：BAN 地址提示（法国政府，免费、无需密钥）+ 附近停车场排序。
 import { nowStatus, type Place } from './places';
 
@@ -49,7 +50,7 @@ export async function suggest(q: string, f: typeof fetch = fetch, signal?: Abort
 export async function fetchDrive(origin: [number, number], list: Ranked[], f: typeof fetch = fetch): Promise<(number | null)[] | null> {
 	if (!list.length) return null;
 	try {
-		const r = await f('/api/route-rank', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ o: origin, c: list.map((x) => [x.place.lat, x.place.lon]) }), signal: AbortSignal.timeout(5000) });
+		const r = await f(base + '/api/route-rank', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ o: origin, c: list.map((x) => [x.place.lat, x.place.lon]) }), signal: AbortSignal.timeout(5000) });
 		if (!r.ok) return null;
 		const m = ((await r.json()) as { minutes?: unknown }).minutes;
 		return Array.isArray(m) ? (m as (number | null)[]) : null;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { onMount, tick } from 'svelte';
 	import AdminMap from './AdminMap.svelte';
 	import type { LayerFeature } from '$lib/layers';
@@ -18,11 +19,11 @@
 	let pickedF = $state<LayerFeature | null>(null);
 	const pick = (f: LayerFeature) => { pickedF = f; notice = ''; };
 	async function loadOverrides() {
-		const r = await fetch('/api/admin/features');
+		const r = await fetch(base + '/api/admin/features');
 		if (r.ok) ov = Object.fromEntries(((await r.json()).items as { fid: string; fee: string | null; status: string }[]).map((o) => [o.fid, { fee: o.fee, status: o.status }]));
 	}
 	async function setFeature(id: string, body: { fee?: 'paid' | 'free'; status?: 'review'; revert?: true }) {
-		const r = await fetch('/api/admin/features', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, ...body }) });
+		const r = await fetch(base + '/api/admin/features', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, ...body }) });
 		if (!r.ok) { error = `保存失败（${r.status}）`; return; }
 		error = '';
 		const next = { ...ov };
@@ -47,7 +48,7 @@
 	}
 	let locTarget = $state<{ id: string; lat: number; lon: number; n: number } | null>(null);
 	let focus = $state<{ lat: number; lon: number; n: number } | null>(null);
-	const near = (lat: number, lon: number, label: string) => { focus = { lat, lon, n: (focus?.n ?? 0) + 1 }; last = () => show(`/api/admin/streets?lat=${lat}&lon=${lon}`, label); hints = []; notice = ''; return last(); };
+	const near = (lat: number, lon: number, label: string) => { focus = { lat, lon, n: (focus?.n ?? 0) + 1 }; last = () => show(`${base}/api/admin/streets?lat=${lat}&lon=${lon}`, label); hints = []; notice = ''; return last(); };
 	function locate() {
 		if (!navigator.geolocation) { error = '浏览器不支持定位'; return; }
 		busy = true; error = '';
@@ -68,21 +69,21 @@
 		const v = query.trim();
 		if (v.length < 2) return;
 		hints = []; notice = '';
-		last = () => show(`/api/admin/streets?q=${encodeURIComponent(v)}`, `街名“${v}”`);
+		last = () => show(`${base}/api/admin/streets?q=${encodeURIComponent(v)}`, `街名“${v}”`);
 		return last();
 	}
 	async function edit(id: number, patch: Record<string, unknown>) {
-		const r = await fetch('/api/admin/streets', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, ...patch }) });
+		const r = await fetch(base + '/api/admin/streets', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, ...patch }) });
 		if (r.ok) { error = ''; notice = '已保存（未发布），点页面顶部「发布」后前台才会变化'; window.dispatchEvent(new Event('admin-saved')); await (insee ? loadSegs() : last()); } else error = `保存失败（${r.status}）`;
 	}
 	async function loadCommunes() {
-		const r = await fetch('/api/admin/streets');
+		const r = await fetch(base + '/api/admin/streets');
 		if (r.ok) communes = (await r.json()).items; else error = r.status === 503 ? '未绑定私有规则库（RULES）' : `加载失败（${r.status}）`;
 	}
 	async function loadSegs() {
 		if (!insee) return;
 		last = loadSegs;
-		await show(`/api/admin/streets?insee=${insee}&status=${filter}&q=${encodeURIComponent(q)}`, '');
+		await show(`${base}/api/admin/streets?insee=${insee}&status=${filter}&q=${encodeURIComponent(q)}`, '');
 	}
 	onMount(() => {
 		loadCommunes(); loadOverrides();

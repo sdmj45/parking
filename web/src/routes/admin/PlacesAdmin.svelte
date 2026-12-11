@@ -1,15 +1,16 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { onMount } from 'svelte';
 	type Item = { place_id: string; field: string; value: string; source: string; updated_at: string };
 	let items = $state<Item[]>([]);
 	let error = $state('');
 	let pid = $state(''), field = $state('fee'), value = $state('free');
 	async function load() {
-		const r = await fetch('/api/admin/places');
+		const r = await fetch(base + '/api/admin/places');
 		if (r.ok) items = (await r.json()).items; else error = `加载失败（${r.status}）`;
 	}
 	async function post(body: unknown) {
-		const r = await fetch('/api/admin/places', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+		const r = await fetch(base + '/api/admin/places', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 		if (!r.ok) error = `操作失败（${r.status}）`; else { error = ''; window.dispatchEvent(new Event('admin-saved')); await load(); }
 	}
 	onMount(load);
@@ -25,7 +26,7 @@
 		<button onclick={() => post({ place_id: pid, field, value })}>设置</button>
 	</div>
 	{#each items as i (i.place_id + i.field)}
-		<div class="card"><a href="/fr/place/{i.place_id}" target="_blank" rel="noopener">{i.place_id}</a> · {i.field} = <strong>{i.value}</strong> · {i.source === 'auto' ? '自动采纳' : i.source} · {i.updated_at}
+		<div class="card"><a href="{base}/fr/place/{i.place_id}" target="_blank" rel="noopener">{i.place_id}</a> · {i.field} = <strong>{i.value}</strong> · {i.source === 'auto' ? '自动采纳' : i.source} · {i.updated_at}
 			<button onclick={() => post({ place_id: i.place_id, field: i.field, revert: true })}>撤销</button></div>
 	{:else}<p>暂无覆盖。</p>{/each}
 </section>

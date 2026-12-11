@@ -1,6 +1,7 @@
 // GET /api/admin/callback?code=&state= → 校验 state，换令牌，读 GitHub 数字 id，在白名单内则写会话 Cookie 并回到 /admin
 import { configured, parseAdmins, signSession, SESSION_COOKIE, SESSION_SECONDS, type AdminEnv } from './_middleware';
 import { STATE_COOKIE, adminOrigin } from './login';
+import { basePath } from '../../_lib/auth';
 
 const fail = (status: number, error: string) => new Response(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
@@ -19,8 +20,8 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Ad
 		return fail(502, 'github_unreachable');
 	}
 	if (!gh || !parseAdmins(env.ADMIN_GITHUB_IDS).has(gh)) return fail(403, 'not_admin');
-	const headers = new Headers({ location: '/admin', 'cache-control': 'no-store' });
+	const headers = new Headers({ location: `${basePath(env)}/admin`, 'cache-control': 'no-store' });
 	headers.append('set-cookie', `${SESSION_COOKIE}=${await signSession(gh, env.SESSION_SECRET!)}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Lax`);
-	headers.append('set-cookie', `${STATE_COOKIE}=; Path=/api/admin/callback; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
+	headers.append('set-cookie', `${STATE_COOKIE}=; Path=${basePath(env)}/api/admin/callback; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
 	return new Response(null, { status: 302, headers });
 };

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$lib/base';
 	import { onMount } from 'svelte';
 	import ReviewsAdmin from './ReviewsAdmin.svelte';
 	import PhotosAdmin from './PhotosAdmin.svelte';
@@ -14,8 +15,8 @@
 	async function load() {
 		loading = true; error = '';
 		try {
-			const r = await fetch(`/api/admin/feedback?status=${status}`);
-			if (r.status === 401 || r.status === 403) { if (r.status === 401) location.href = '/api/admin/login'; throw new Error(String(r.status)); }
+			const r = await fetch(`${base}/api/admin/feedback?status=${status}`);
+			if (r.status === 401 || r.status === 403) { if (r.status === 401) location.href = base + '/api/admin/login'; throw new Error(String(r.status)); }
 			if (!r.ok) throw new Error(String(r.status));
 			items = (await r.json()).items;
 		} catch (e) {
@@ -31,7 +32,7 @@
 		if (to === 'accepted' && patches[id]?.trim()) {
 			try { patch = JSON.parse(patches[id]); } catch { error = '补丁不是合法 JSON'; return; }
 		}
-		const r = await fetch('/api/admin/feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, status: to, patch }) });
+		const r = await fetch(base + '/api/admin/feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, status: to, patch }) });
 		if (r.ok) {
 			const j = await r.json();
 			notice = j.applied === 'street' ? '已采纳并写入路段修改（未发布），点页面顶部「发布」后前台才会变化' : j.github === 'sent' ? '已通知 GitHub，稍后会出现一个草稿 PR' : j.github === 'not_configured' ? '已采纳（未配置 GitHub，不会自动开 PR）' : '';
@@ -56,7 +57,7 @@
 	{#if loading}<p>加载中…</p>{:else if !items.length && !error}<p>没有记录。</p>{/if}
 	{#each items as i (i.id)}
 		<div class="card">
-			<div><strong>{i.kind}</strong> · <a href="/fr/place/{i.place_id}" target="_blank" rel="noopener">{i.place_id}</a> · {i.created_at} · {i.lang ?? '-'}</div>
+			<div><strong>{i.kind}</strong> · <a href="{base}/fr/place/{i.place_id}" target="_blank" rel="noopener">{i.place_id}</a> · {i.created_at} · {i.lang ?? '-'}</div>
 			{#if i.field}<div class="sub">建议：{i.field} = <strong>{i.value}</strong>{#if i.auto} · 已自动采纳{/if}</div>{/if}
 			<p class="msg">{i.message}</p>
 			{#if /^(st|pst|zn|in|pl)-/.test(i.place_id) && i.lat != null && i.lon != null}<button class="loc" onclick={() => window.dispatchEvent(new CustomEvent('admin-locate', { detail: { id: i.place_id, lat: i.lat, lon: i.lon } }))}>📍 在地图上定位该路段</button>{/if}
