@@ -177,8 +177,8 @@
 			map!.on('mouseleave', 'layer-street-pt', () => (map!.getCanvas().style.cursor = ''));
 			// 规划视图的范围圈
 			map!.addSource('plan-circle', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-			map!.addLayer({ id: 'plan-circle-fill', type: 'fill', source: 'plan-circle', paint: { 'fill-color': '#12365b', 'fill-opacity': 0.04 } }, 'places-clusters');
-			map!.addLayer({ id: 'plan-circle-line', type: 'line', source: 'plan-circle', paint: { 'line-color': '#12365b', 'line-width': 2, 'line-opacity': 0.7, 'line-dasharray': [3, 2] } }, 'places-clusters');
+			map!.addLayer({ id: 'plan-circle-fill', type: 'fill', source: 'plan-circle', paint: { 'fill-color': '#172b4d', 'fill-opacity': 0.04 } }, 'places-clusters');
+			map!.addLayer({ id: 'plan-circle-line', type: 'line', source: 'plan-circle', paint: { 'line-color': '#172b4d', 'line-width': 2, 'line-opacity': 0.7, 'line-dasharray': [3, 2] } }, 'places-clusters');
 			// 选中项高亮：品红描边/光圈（避开免费绿、收费橙、定位蓝点）（线、面、点都可）
 			map!.addSource('focus', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
 			map!.addLayer({ id: 'focus-fill', type: 'fill', source: 'focus', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': FOCUS_COLOR, 'fill-opacity': 0.2 } });
@@ -254,7 +254,7 @@
 		if (rd) (map.getSource('plan-circle') as maplibregl.GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: pl ? [circlePolygon(pl.c, pl.r)] : [] });
 		map.getContainer().dataset.dest = d ? `${d[0].toFixed(5)},${d[1].toFixed(5)}` : '';
 		if (!d) { fitted = null; return; }
-		destMarker = new maplibregl.Marker({ color: '#12365b' }).setLngLat([d[1], d[0]]).addTo(map);
+		destMarker = new maplibregl.Marker({ color: '#172b4d' }).setLngLat([d[1], d[0]]).addTo(map);
 		// 同一个规划且已经取过景（只是 ready 变化触发的重跑）就不再移动镜头
 		if (pl) { if (!fitted || fitted.c !== pl.c || fitted.r !== pl.r) fitPlan(pl); return; }
 		const mobile = matchMedia('(max-width: 700px)').matches;
@@ -265,12 +265,12 @@
 	let meMarker: maplibregl.Marker | undefined;
 	let centered = false;
 	$effect(() => {
-		const p = me, fol = follow; // 先读取以建立依赖
+		const p = me, fol = follow, loaded = ready; // 先读取以建立依赖（首页带来的位置可能早于地图建好）
 		if (!p) { meMarker?.remove(); meMarker = undefined; centered = false; return; }
-		if (!map) return;
+		if (!map || (!meMarker && !loaded)) return;
 		if (!meMarker) {
 			const dot = document.createElement('div');
-			dot.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#12365b;border:3px solid #fff;box-shadow:0 0 0 6px rgb(37 99 235 / .25)';
+			dot.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#172b4d;border:3px solid #fff;box-shadow:0 0 0 6px rgb(37 99 235 / .25)';
 			meMarker = new maplibregl.Marker({ element: dot }).setLngLat([p[1], p[0]]).addTo(map);
 		} else meMarker.setLngLat([p[1], p[0]]);
 		if (fol) { map.easeTo({ center: [p[1], p[0]], zoom: centered ? map.getZoom() : Math.max(map.getZoom(), 16), duration: 600 }); centered = true; }

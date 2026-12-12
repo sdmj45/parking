@@ -44,7 +44,7 @@
 	section { margin-top: 2rem; border-top: 1px solid #e3e8ee; padding-top: 1rem; }
 	.tabs, .act { display: flex; gap: 0.4rem; margin: 0.5rem 0; } .grid { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 	button { border: 1px solid #cfd7e0; background: #fff; border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer; font: inherit; }
-	button.on { background: #12365b; color: #fff; border-color: #12365b; }
+	button.on { background: #172b4d; color: #fff; border-color: #172b4d; }
 	.card { border: 1px solid #e3e8ee; border-radius: 0.5rem; padding: 0.6rem; width: 220px; } img { object-fit: cover; border-radius: 0.3rem; }
 	.sub { font-size: 0.8rem; color: #526170; } .err { color: #b91c1c; } .gone { height: 150px; display: grid; place-items: center; background: #f6f8fa; }
 </style>

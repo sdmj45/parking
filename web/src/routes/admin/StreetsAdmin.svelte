@@ -173,6 +173,6 @@
 	button.main { padding: 0.5rem 1.2rem; font-weight: 600; } button:disabled { opacity: 0.45; cursor: default; }
 	.hints { list-style: none; padding: 0; margin: 0; border: 1px solid #e3e8ee; border-radius: 0.5rem; } .hints button { width: 100%; text-align: left; border: 0; border-radius: 0; background: none; }
 	.card { border: 1px solid #e3e8ee; border-radius: 0.5rem; padding: 0.6rem; margin: 0.6rem 0; } .sub { color: #687786; font-size: 0.85rem; } .err { color: #b91c1c; }
-	.card.sel { border-color: #12365b; box-shadow: 0 0 0 2px #c3d3e3; }
+	.card.sel { border-color: #172b4d; box-shadow: 0 0 0 2px #c3d3e3; }
 	.paid { color: #b45309; } .free { color: #15803d; } .browse { margin-top: 1.5rem; }
 </style>

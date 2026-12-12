@@ -76,6 +76,14 @@
 			{ enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
 		);
 	}
+	// ?me=1：?lat=&lon= 是访客在 couyaya.com 首页定位到的位置，打开即显示"我的位置"并继续实时定位
+	onMount(() => {
+		const q = new URLSearchParams(location.search);
+		const la = Number(q.get('lat')), lo = Number(q.get('lon'));
+		if (q.get('me') !== '1' || !q.has('lat') || !q.has('lon') || !(Math.abs(la) <= 90 && Math.abs(lo) <= 180)) return;
+		me = [la, lo];
+		locate();
+	});
 	// 第一次拿到位置时展开附近列表；之后位置更新不再改变抽屉状态（否则用户收起后又会弹出）
 	let streetN = $state(-1);
 	let viewC = $state<[number, number]>([0, 0]);
@@ -103,9 +111,14 @@
 	const chooseSpot = (s: TripSpot) => { spot = s; saveTripSpot(s); };
 	const dropSpot = () => { spot = null; clearTripSpot(); };
 	let loadedPlaces = $state<Record<string, Place>>({});
+	// pending 是普通变量：onbounds 可能在 $effect 里被调用，读写同一个 $state 会造成无限更新
+	let pending = 0;
+	let loading = $state(false);
 	async function onbounds(b: [number, number, number, number], z: number) {
 		if (z < PLACES_MIN_ZOOM) return;
-		const list = await placesIn(b);
+		pending++;
+		loading = true;
+		const list = await placesIn(b).finally(() => { loading = --pending > 0; });
 		if (list.some((p) => !(p.id in loadedPlaces))) loadedPlaces = { ...loadedPlaces, ...Object.fromEntries(list.map((p) => [p.id, p])) };
 	}
 	const places = $derived(Object.values(loadedPlaces));
@@ -129,6 +142,7 @@
 </div>
 {#if locErr}<div class="err" role="status">{t(lang, 'locateDenied')}</div>{/if}
 {#if zoom < PLACES_MIN_ZOOM || (active.length && zoom < LAYER_MIN_ZOOM) || (active.includes('street') && !plan && zoom < 15)}<div class="hint" role="status">{zoom < PLACES_MIN_ZOOM ? t(lang, 'zoomPlaces') : zoom < LAYER_MIN_ZOOM ? t(lang, 'zoomHint') : t(lang, 'zoomStreet')}</div>{/if}
+{#if !MapView || loading}<div class="busy" role="status"><span class="cy-spinner"></span>{t(lang, 'loadingPlaces')}</div>{/if}
 
 {#if showNoData}
 	<div class="nodata" role="status">
@@ -214,8 +228,10 @@
 	.nodata .nx { align-self: auto; border: 0; background: none; font-size: 1.4rem; line-height: 1; min-width: 2.2rem; min-height: 2.2rem; cursor: pointer; color: inherit; margin: -.3rem -.4rem 0 0; }
 	.tools { position: absolute; right: 0.5rem; top: 0.6rem; z-index: 3; display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-end; }
 	.tools button { box-shadow: 0 1px 6px rgb(0 0 0 / 0.25); min-height: 2.6rem; padding: 0.25rem 0.9rem; font-size: 0.95rem; }
-	.err, .hint { position: absolute; left: 5.5rem; right: 9rem; top: 0.6rem; z-index: 3; background: #fff; border-radius: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; color: #687786; box-shadow: 0 1px 6px rgb(0 0 0 / 0.25); }
-	.err { top: 3.4rem; }
+	.err, .hint, .busy { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(92vw, 24rem); top: 7.2rem; z-index: 3; background: #fff; border: 1px solid #e5eaf1; border-radius: 0.6rem; padding: 0.45rem 0.75rem; font-size: 0.85rem; font-weight: 600; color: #172b4d; box-shadow: 0 6px 18px -8px rgb(23 43 77 / 0.45); }
+	.err { top: 10.4rem; }
+	.busy { top: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
+	@media (max-width: 640px) { .busy { top: 7.2rem; } .hint { top: 10rem; } .err { top: 13.4rem; } }
 	.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 40rem; z-index: 4; background: #fff; border-radius: 0.9rem 0.9rem 0 0; box-shadow: 0 -2px 10px rgb(0 0 0 / 0.25); max-height: 40%; overflow: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); transition: max-height 0.2s; }
 	.sheet.half { max-height: 58%; }
 	.sheet.full { max-height: 92%; }
@@ -225,15 +241,15 @@
 	.bar { display: block; }
 	.spot { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.4rem 0.7rem; background: #eef3f8; border-bottom: 1px solid #c3d3e3; font-size: 0.85rem; }
 	.spot .sn { flex: 1 1 8rem; min-width: 0; }
-	.spot a { color: #12365b; }
+	.spot a { color: #172b4d; }
 	.badge { color: #fff; border-radius: 0.3rem; padding: 0.05rem 0.4rem; font-size: 0.75rem; }
-	.pickbtn { border-color: #12365b; color: #12365b; }
+	.pickbtn { border-color: #172b4d; color: #172b4d; }
 	.grow { min-width: 0; }
 	.filters { padding: 0.1rem 0.6rem 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
 	.chips { display: flex; gap: 0.35rem; overflow-x: auto; align-items: center; padding-bottom: 0.1rem; scrollbar-width: none; }
 	.chips button, .chips label { flex: none; white-space: nowrap; }
 	button { border: 1px solid #cfd7e0; background: #fff; border-radius: 999px; padding: 0.25rem 0.7rem; cursor: pointer; font: inherit; font-size: 0.85rem; }
-	button.on { background: #12365b; color: #fff; border-color: #12365b; }
+	button.on { background: #172b4d; color: #fff; border-color: #172b4d; }
 	label { font-size: 0.85rem; margin-left: 0.25rem; }
 	.count { font-size: 0.8rem; color: #687786; }
 </style>

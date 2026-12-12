@@ -68,7 +68,7 @@
 		const f = focus;
 		if (!f || !map || f.n === lastFocus) return;
 		lastFocus = f.n;
-		marker?.remove(); marker = new maplibregl.Marker({ color: '#12365b' }).setLngLat([f.lon, f.lat]).addTo(map);
+		marker?.remove(); marker = new maplibregl.Marker({ color: '#172b4d' }).setLngLat([f.lon, f.lat]).addTo(map);
 		const v = viewFor([], f);
 		if (v && 'center' in v) map.flyTo({ center: v.center, zoom: 17, duration: 500 });
 	});
@@ -94,7 +94,7 @@
 			const hit = map!.queryRenderedFeatures(e.point, { layers: ['st-line-hit', 'st-line', 'st-pt', 'st-poly'] })[0];
 			const f = hit ? feats.get(String(hit.properties?.id)) : undefined;
 			if (f) { onpick(f); return; }
-			marker?.remove(); marker = new maplibregl.Marker({ color: '#12365b' }).setLngLat(e.lngLat).addTo(map!);
+			marker?.remove(); marker = new maplibregl.Marker({ color: '#172b4d' }).setLngLat(e.lngLat).addTo(map!);
 			onarea(e.lngLat.lat, e.lngLat.lng);
 		});
 		for (const id of ['st-line-hit', 'st-pt', 'st-poly']) {
