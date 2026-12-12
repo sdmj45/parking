@@ -14,7 +14,7 @@
 	import { addParkingIcons, addPlaceLayers, bindClusterZoom, feeOf, kindOf, setSelected } from '$lib/mapIcons';
 	import { LAYERS, LAYER_COLOR, LAYER_MIN_ZOOM, STREET_LINE_ZOOM, STREET_COLOR, FOCUS_COLOR, cellsFor, loadCell, circlePolygon, circleBounds, toGeoJSON, toLines, toPolygons, type LayerName, type LayerFeature } from '$lib/layers';
 
-	let { items, selectedId = null, onselect, activeLayers = [], satellite = false, onlayerselect, onzoom, onbounds, dest = null, me = null, follow = false, onunfollow, onbackground, focus = null, onstreetcount, plan = null }: { plan?: { c: [number, number]; r: number } | null; onstreetcount?: (n: number, c: [number, number]) => void; focus?: Geo | null; onbackground?: () => void; me?: [number, number] | null; follow?: boolean; onunfollow?: () => void; dest?: [number, number] | null; items: Place[]; selectedId?: string | null; onselect: (id: string) => void; activeLayers?: LayerName[]; satellite?: boolean; onlayerselect?: (layer: LayerName, f: LayerFeature, geometry?: Geo) => void; onzoom?: (z: number) => void; onbounds?: (b: [number, number, number, number], zoom: number) => void } = $props();
+	let { items, selectedId = null, onselect, activeLayers = [], satellite = false, onlayerselect, onzoom, onbounds, dest = null, me = null, follow = false, onunfollow, onbackground, focus = null, onstreetcount, plan = null, onbasemap }: { onbasemap?: (failing: boolean) => void; plan?: { c: [number, number]; r: number } | null; onstreetcount?: (n: number, c: [number, number]) => void; focus?: Geo | null; onbackground?: () => void; me?: [number, number] | null; follow?: boolean; onunfollow?: () => void; dest?: [number, number] | null; items: Place[]; selectedId?: string | null; onselect: (id: string) => void; activeLayers?: LayerName[]; satellite?: boolean; onlayerselect?: (layer: LayerName, f: LayerFeature, geometry?: Geo) => void; onzoom?: (z: number) => void; onbounds?: (b: [number, number, number, number], zoom: number) => void } = $props();
 	type Geo = Geometry;
 	let ready = $state(false); // 响应式：地图样式加载完成后，依赖它的 effect 会重新执行（否则在加载完成前搜索会丢掉范围圈和街段）
 	const loaded: Record<string, Map<string, LayerFeature>> = { ev: new Map(), pmr: new Map(), delivery: new Map(), street: new Map() };
@@ -110,6 +110,10 @@
 		// 端到端测试读取镜头；不放在 load 里，样式加载完成前发生的移动（先搜索后加载）也要记录
 		const cam = () => { const c = map!.getCenter(); map!.getContainer().dataset.camera = `${map!.getZoom().toFixed(2)}|${c.lng.toFixed(5)}|${c.lat.toFixed(5)}`; };
 		map.on('moveend', cam); cam();
+		// 底图瓦片连续失败时提示（点位本身仍可用）
+		let tileErrs = 0;
+		map.on('error', (e) => { if ((e as { sourceId?: string }).sourceId && ++tileErrs >= 3) onbasemap?.(true); });
+		map.on('sourcedata', (e) => { if (e.isSourceLoaded && e.sourceId) { tileErrs = 0; onbasemap?.(false); } });
 		map.on('load', () => {
 			addParkingIcons(map!, Math.min(2, Math.ceil(window.devicePixelRatio || 1)));
 			map!.addSource('places', { type: 'geojson', data: geojson(items), cluster: true, clusterRadius: 45, clusterMaxZoom: 12 });

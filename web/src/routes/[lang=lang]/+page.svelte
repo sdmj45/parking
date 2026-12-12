@@ -9,7 +9,7 @@
 	import FeeCalc from '$lib/components/FeeCalc.svelte';
 	import { placePoints } from '$lib/fee';
 	import { FEE_COLOR, nowStatus, type Place } from '$lib/places';
-	import { placesIn, PLACES_MIN_ZOOM } from '$lib/placeTiles';
+	import { placesIn, placesFailed, PLACES_MIN_ZOOM } from '$lib/placeTiles';
 	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 	import DestinationSearch from '$lib/components/DestinationSearch.svelte';
 	import Legend from '$lib/components/Legend.svelte';
@@ -114,11 +114,14 @@
 	// pending 是普通变量：onbounds 可能在 $effect 里被调用，读写同一个 $state 会造成无限更新
 	let pending = 0;
 	let loading = $state(false);
+	let placesErr = $state(false);
+	let basemapErr = $state(false);
 	async function onbounds(b: [number, number, number, number], z: number) {
 		if (z < PLACES_MIN_ZOOM) return;
 		pending++;
 		loading = true;
 		const list = await placesIn(b).finally(() => { loading = --pending > 0; });
+		placesErr = placesFailed();
 		if (list.some((p) => !(p.id in loadedPlaces))) loadedPlaces = { ...loadedPlaces, ...Object.fromEntries(list.map((p) => [p.id, p])) };
 	}
 	const places = $derived(Object.values(loadedPlaces));
@@ -133,7 +136,8 @@
 </script>
 
 <Seo {lang} jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: siteName(lang), inLanguage: lang }} path="" title={siteName(lang)} description={HOME_DESC[lang as 'fr' | 'en' | 'zh'] ?? t(lang, 'tagline')} />
-{#if MapView}<MapView {items} {onbounds} {selectedId} onselect={(id) => { selectedId = id; lsel = null; snap = 'peek'; }} {focus} activeLayers={active} {satellite} {dest} {plan} {me} {follow} onunfollow={() => (follow = false)} onbackground={closeAll} onzoom={(z) => (zoom = z)} onstreetcount={onstreetcount} onlayerselect={(layer, f, geom) => { lsel = { layer, f, geom }; selectedId = null; snap = 'peek'; }} />{/if}
+<h1 class="cy-visually-hidden">{t(lang, 'mapPageTitle')}</h1>
+{#if MapView}<MapView onbasemap={(f) => (basemapErr = f)} {items} {onbounds} {selectedId} onselect={(id) => { selectedId = id; lsel = null; snap = 'peek'; }} {focus} activeLayers={active} {satellite} {dest} {plan} {me} {follow} onunfollow={() => (follow = false)} onbackground={closeAll} onzoom={(z) => (zoom = z)} onstreetcount={onstreetcount} onlayerselect={(layer, f, geom) => { lsel = { layer, f, geom }; selectedId = null; snap = 'peek'; }} />{/if}
 
 <Legend {lang} />
 <div class="tools">
@@ -142,6 +146,7 @@
 </div>
 {#if locErr}<div class="err" role="status">{t(lang, 'locateDenied')}</div>{/if}
 {#if zoom < PLACES_MIN_ZOOM || (active.length && zoom < LAYER_MIN_ZOOM) || (active.includes('street') && !plan && zoom < 15)}<div class="hint" role="status">{zoom < PLACES_MIN_ZOOM ? t(lang, 'zoomPlaces') : zoom < LAYER_MIN_ZOOM ? t(lang, 'zoomHint') : t(lang, 'zoomStreet')}</div>{/if}
+{#if placesErr || basemapErr}<div class="err loaderr" role="alert">{placesErr ? t(lang, 'placesLoadError') : t(lang, 'basemapError')}</div>{/if}
 {#if !MapView || loading}<div class="busy" role="status"><span class="cy-spinner"></span>{t(lang, 'loadingPlaces')}</div>{/if}
 
 {#if showNoData}
@@ -233,7 +238,8 @@
 	.err, .hint, .busy { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(92vw, 24rem); top: 7.2rem; z-index: 3; background: #fff; border: 1px solid #e5eaf1; border-radius: 0.6rem; padding: 0.45rem 0.75rem; font-size: 0.85rem; font-weight: 600; color: #172b4d; box-shadow: 0 6px 18px -8px rgb(23 43 77 / 0.45); }
 	.err { top: 10.4rem; }
 	.busy { top: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
-	@media (max-width: 640px) { .busy { top: 7.2rem; } .hint { top: 10rem; } .err { top: 13.4rem; } }
+	.loaderr { top: 3.6rem; color: #8a1c1c; }
+	@media (max-width: 640px) { .loaderr { top: 7.2rem; } .busy { top: 7.2rem; } .hint { top: 10rem; } .err { top: 13.4rem; } }
 	.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 40rem; z-index: 4; background: #fff; border-radius: 0.9rem 0.9rem 0 0; box-shadow: 0 -2px 10px rgb(0 0 0 / 0.25); max-height: 40%; overflow: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); transition: max-height 0.2s; }
 	.sheet.half { max-height: 58%; }
 	.sheet.full { max-height: 92%; }
