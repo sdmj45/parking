@@ -5,6 +5,8 @@
 </script>
 
 <svelte:head>
+	<!-- Umami: no query or hash (they can hold a position); production host only. -->
+	<script defer src="https://cloud.umami.is/script.js" data-website-id="c2fded49-c8d5-406e-bebb-abf9aa089de5" data-tag="parking" data-domains="couyaya.com" data-do-not-track="true" data-exclude-search="true" data-exclude-hash="true"></script>
 	{#if !INDEXABLE}<meta name="robots" content="noindex, nofollow" />{/if}
 	{#if CF_ANALYTICS_TOKEN}<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}></script>{/if}
 </svelte:head>
