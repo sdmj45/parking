@@ -128,6 +128,8 @@
 	const items = $derived(places.filter((p) => (type === 'all' || p.type === type) && (!freeNow || nowStatus(p) === 'free')));
 	const selected = $derived(places.find((p) => p.id === selectedId));
 	const focus = $derived<Geometry | null>(lsel ? (lsel.geom ?? { type: 'Point', coordinates: [lsel.f.x, lsel.f.y] }) : selected ? { type: 'Point', coordinates: [selected.lon, selected.lat] } : null);
+	// 首页 <title>：写明地点与"免费/收费"，与用户搜索意图一致
+	const HOME_TITLE = { fr: 'Parking gratuit et payant à Paris', en: 'Free and paid parking in Paris', zh: '巴黎免费与收费停车位' };
 	const HOME_DESC = {
 		fr: 'Carte du stationnement à Paris et en Île-de-France : parkings, stationnement sur voirie, gratuit ou payant, places PMR et bornes de recharge.',
 		en: 'Parking map for Paris and Île-de-France: car parks, street parking, free or paid, disabled bays and EV charging points.',
@@ -135,7 +137,7 @@
 	};
 </script>
 
-<Seo {lang} jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: siteName(lang), inLanguage: lang }} path="" title={siteName(lang)} description={HOME_DESC[lang as 'fr' | 'en' | 'zh'] ?? t(lang, 'tagline')} />
+<Seo {lang} jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: siteName(lang), inLanguage: lang }} path="" title={HOME_TITLE[lang as 'fr' | 'en' | 'zh'] ?? siteName(lang)} description={HOME_DESC[lang as 'fr' | 'en' | 'zh'] ?? t(lang, 'tagline')} />
 <h1 class="cy-visually-hidden">{t(lang, 'mapPageTitle')}</h1>
 {#if MapView}<MapView onbasemap={(f) => (basemapErr = f)} {items} {onbounds} {selectedId} onselect={(id) => { selectedId = id; lsel = null; snap = 'peek'; }} {focus} activeLayers={active} {satellite} {dest} {plan} {me} {follow} onunfollow={() => (follow = false)} onbackground={closeAll} onzoom={(z) => (zoom = z)} onstreetcount={onstreetcount} onlayerselect={(layer, f, geom) => { lsel = { layer, f, geom }; selectedId = null; snap = 'peek'; }} />{/if}
 
