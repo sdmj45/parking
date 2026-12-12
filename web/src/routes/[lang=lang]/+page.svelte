@@ -227,6 +227,8 @@
 	.nrow { display: flex; gap: .5rem; align-items: flex-start; }
 	.nodata .nx { align-self: auto; border: 0; background: none; font-size: 1.4rem; line-height: 1; min-width: 2.2rem; min-height: 2.2rem; cursor: pointer; color: inherit; margin: -.3rem -.4rem 0 0; }
 	.tools { position: absolute; right: 0.5rem; top: 0.6rem; z-index: 3; display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-end; }
+	/* Phones: the compact map attribution sits at the top right; keep the buttons below it so it stays reachable. */
+	@media (max-width: 640px) { .tools { top: 3.2rem; } }
 	.tools button { box-shadow: 0 1px 6px rgb(0 0 0 / 0.25); min-height: 2.6rem; padding: 0.25rem 0.9rem; font-size: 0.95rem; }
 	.err, .hint, .busy { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(92vw, 24rem); top: 7.2rem; z-index: 3; background: #fff; border: 1px solid #e5eaf1; border-radius: 0.6rem; padding: 0.45rem 0.75rem; font-size: 0.85rem; font-weight: 600; color: #172b4d; box-shadow: 0 6px 18px -8px rgb(23 43 77 / 0.45); }
 	.err { top: 10.4rem; }
