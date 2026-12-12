@@ -1,0 +1,5 @@
+# Copied to dist/_headers by .github/workflows/deploy.yml (Workers static assets read it from the assets root).
+# Observation only (Report-Only): nothing is blocked. Check the browser console for "[Report Only]"
+# messages on the real flows (map, satellite, search, photos, feedback form, install) before enforcing.
+/parking/*
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://*.mapillary.com https://*.fbcdn.net; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org https://protomaps.github.io https://photon.komoot.io https://api-adresse.data.gouv.fr https://graph.mapillary.com https://cloud.umami.is https://gateway.umami.is https://cloudflareinsights.com; worker-src 'self' blob:; child-src 'self' blob:; frame-src https://challenges.cloudflare.com; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

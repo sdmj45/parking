@@ -49,4 +49,6 @@
 	.drop a:hover { background: var(--cy-bg); color: var(--cy-navy); }
 	main { flex: 1; min-height: 0; position: relative; }
 	@media (max-width: 640px) { .cy-langs a { min-width: 30px; padding: 5px 6px; } }
+	/* Narrow phones: give the tool name room so it is not cut to "Station…". */
+	@media (max-width: 400px) { .cy-langs a { min-width: 0; padding: 6px 5px; } .cy-app-actions { gap: 3px; } }
 </style>

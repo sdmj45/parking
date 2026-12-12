@@ -21,6 +21,7 @@
 		<span class="fees">{#each FEES as f}<span><i style="background:{FEE_COLOR[f]}" aria-hidden="true">{FEE_MARK[f]}</i>{t(lang, f)}</span>{/each}</span>
 	</summary>
 	<ul>
+		<li><i class="q" style="background:{FEE_COLOR.unknown}" aria-hidden="true">{FEE_MARK.unknown}</i>{t(lang, 'legendUnknownFee')}</li>
 		{#each KINDS as k}<li>{#if imgs[k]}<img src={imgs[k]} width="22" height="22" alt="" />{:else}<span class="ph"></span>{/if}{t(lang, 'kind_' + k)}</li>{/each}
 		<li><span class="cl">12</span>{t(lang, 'legendCluster')}</li>
 		<li><span class="seg"><i style="background:#16a34a"></i><i style="background:#ea580c"></i><i style="background:#687786"></i></span>{t(lang, 'legendSeg')}</li>
@@ -50,6 +51,7 @@
 	.cl { width: 22px; height: 22px; border-radius: 50%; background: #172b4d; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 0 2px rgb(0 0 0 / 0.4); }
 	.fees { display: grid; grid-template-columns: auto auto; gap: 0.25rem 0.7rem; }
 	@media (max-width: 640px) { .legend { max-width: calc(100% - 11rem); } .fees { grid-template-columns: auto; } }
+	.q { width: 1.05rem; height: 1.05rem; flex: none; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-style: normal; font-size: 0.7rem; font-weight: 800; margin: 0 0.15rem; }
 	.fees span { display: inline-flex; align-items: center; gap: 0.3rem; }
 	.fees i { width: 1.05rem; height: 1.05rem; flex: none; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-style: normal; font-size: 0.7rem; font-weight: 800; }
 </style>
