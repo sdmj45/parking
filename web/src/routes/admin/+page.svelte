@@ -83,7 +83,7 @@
 	article { max-width: 44rem; margin: 0 auto; padding: 1rem; overflow: auto; height: 100%; box-sizing: border-box; }
 	.tabs, .act { display: flex; gap: 0.4rem; margin: 0.5rem 0; }
 	button { border: 1px solid #cfd7e0; background: #fff; border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer; font: inherit; }
-	button.on { background: #12365b; color: #fff; border-color: #12365b; }
+	button.on { background: #172b4d; color: #fff; border-color: #172b4d; }
 	.card { border: 1px solid #e3e8ee; border-radius: 0.5rem; padding: 0.6rem; margin: 0.6rem 0; }
 	.msg { white-space: pre-wrap; margin: 0.4rem 0; } .sub { color: #687786; font-size: 0.85rem; } .err { color: #b91c1c; }
 </style>

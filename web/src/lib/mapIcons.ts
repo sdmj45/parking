@@ -29,11 +29,14 @@ export const ICON_IMAGE_EXPR = ['concat', 'p-', ['get', 'kind'], '-', ['get', 'f
 export const feeColorExpr = (prop = 'fee'): maplibregl.ExpressionSpecification =>
 	['match', ['get', prop], 'free', FEE_COLOR.free, 'conditional', FEE_COLOR.conditional, 'paid', FEE_COLOR.paid, FEE_COLOR.unknown] as unknown as maplibregl.ExpressionSpecification;
 
-const CLUSTER_COLOR = '#12365b';
+const CLUSTER_COLOR = '#172b4d';
 const SIZE = 30; // CSS 像素；画布按 pixelRatio 放大保证清晰
 
+/** 收费状态角标：不只靠颜色区分（地图图标与图例共用） */
+export const FEE_MARK: Record<Fee, string> = { free: '✓', conditional: '!', paid: '€', unknown: '?' };
+
 /** 画一个图标（白色描边 + 阴影）。street 为白底、彩色描边和字母，以示区别于点状停车场。 */
-export function drawIcon(kind: Kind, color: string, ratio = 2): ImageData {
+export function drawIcon(kind: Kind, color: string, ratio = 2, mark = ''): ImageData {
 	const s = SIZE * ratio, c = document.createElement('canvas');
 	c.width = c.height = s;
 	const g = c.getContext('2d')!;
@@ -56,6 +59,14 @@ export function drawIcon(kind: Kind, color: string, ratio = 2): ImageData {
 	g.font = kind === 'pr' ? 'bold 11px system-ui, sans-serif' : 'bold 16px system-ui, sans-serif';
 	g.fillText(kind === 'pr' ? 'P+R' : 'P', m, m + 1);
 	if (kind === 'garage') { g.fillRect(m - 5, m + 7, 10, 1.6); } // 下方横线：地下/有顶
+	if (mark) {
+		g.beginPath();
+		g.arc(SIZE - 7, 7, 6.5, 0, Math.PI * 2);
+		g.fillStyle = '#fff'; g.fill();
+		g.lineWidth = 1.2; g.strokeStyle = color; g.stroke();
+		g.fillStyle = '#172b4d'; g.font = 'bold 10px system-ui, sans-serif';
+		g.fillText(mark, SIZE - 7, 7.5);
+	}
 	return g.getImageData(0, 0, s, s);
 }
 
@@ -63,7 +74,7 @@ export function drawIcon(kind: Kind, color: string, ratio = 2): ImageData {
 export function addParkingIcons(map: maplibregl.Map, ratio = 2) {
 	for (const k of KINDS) for (const f of FEES) {
 		const id = iconId(k, f);
-		if (!map.hasImage(id)) map.addImage(id, drawIcon(k, FEE_COLOR[f], ratio), { pixelRatio: ratio });
+		if (!map.hasImage(id)) map.addImage(id, drawIcon(k, FEE_COLOR[f], ratio, FEE_MARK[f]), { pixelRatio: ratio });
 	}
 }
 

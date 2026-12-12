@@ -75,7 +75,7 @@
 	textarea, input, select { font: inherit; padding: 0.4rem; }
 	.hp { position: absolute; left: -9999px; }
 	.muted { color: #687786; font-size: 0.9rem; } .err { color: #dc2626; }
-	summary { cursor: pointer; color: #12365b; }
-	.send { align-self: stretch; padding: 0.8rem 1.2rem; font: inherit; font-size: 1.05rem; font-weight: 700; color: #fff; background: #12365b; border: 0; border-radius: 0.75rem; cursor: pointer; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.3); }
-	.send:hover:not(:disabled) { background: #0d2945; } .send:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+	summary { cursor: pointer; color: #172b4d; }
+	.send { align-self: stretch; padding: 0.8rem 1.2rem; font: inherit; font-size: 1.05rem; font-weight: 700; color: #fff; background: #172b4d; border: 0; border-radius: 0.75rem; cursor: pointer; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.3); }
+	.send:hover:not(:disabled) { background: #0f1e38; } .send:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 </style>
