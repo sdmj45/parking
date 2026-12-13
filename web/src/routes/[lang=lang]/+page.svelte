@@ -129,11 +129,11 @@
 	const selected = $derived(places.find((p) => p.id === selectedId));
 	const focus = $derived<Geometry | null>(lsel ? (lsel.geom ?? { type: 'Point', coordinates: [lsel.f.x, lsel.f.y] }) : selected ? { type: 'Point', coordinates: [selected.lon, selected.lat] } : null);
 	// 首页 <title>：写明地点与"免费/收费"，与用户搜索意图一致
-	const HOME_TITLE = { fr: 'Parking gratuit et payant à Paris', en: 'Free and paid parking in Paris', zh: '巴黎免费与收费停车位' };
+	const HOME_TITLE = { fr: 'Parking à Paris : gratuit ou payant', en: 'Parking in Paris: free or paid', zh: '巴黎停车：免费或收费' };
 	const HOME_DESC = {
-		fr: 'Carte du stationnement à Paris et en Île-de-France : parkings, stationnement sur voirie, gratuit ou payant, places PMR et bornes de recharge.',
-		en: 'Parking map for Paris and Île-de-France: car parks, street parking, free or paid, disabled bays and EV charging points.',
-		zh: '巴黎及法兰西岛停车地图：停车场、路边停车，免费或收费一目了然，另有残障车位和充电桩。'
+		fr: 'Carte du stationnement à Paris et en Île-de-France : parkings, gratuité et tarifs quand ils sont connus, places PMR, bornes de recharge. Pas de temps réel.',
+		en: 'Parking map for Paris and Île-de-France: car parks, free/paid status and prices where known, disabled bays, EV charging. No real-time data.',
+		zh: '巴黎及法兰西岛停车地图：停车场、已知的免费/收费与价格信息、残障车位和充电桩。不提供实时空位。'
 	};
 </script>
 
