@@ -57,6 +57,7 @@ jobs:
           DEPT_IN: ${{ inputs.dept }}
           LIMIT: ${{ inputs.limit || '40' }}
           DEPTS_VAR: ${{ vars.PIPELINE_DEPTS }}
+          CITIES_VAR: ${{ vars.PIPELINE_CITIES }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::notice::缺少 Cloudflare Secrets，已跳过"; exit 0; fi
           for v in GEMINI_MODEL GROQ_MODEL GITHUB_MODEL CEREBRAS_MODEL GEMINI_DAILY_CALLS GROQ_DAILY_CALLS GITHUB_DAILY_CALLS CEREBRAS_DAILY_CALLS CFAI_MODEL CFAI_DAILY_CALLS; do [ -n "${!v}" ] || unset "$v"; done
@@ -73,7 +74,10 @@ jobs:
             retry) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90 --retry-manual; done ;;
             prefetch) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 40 --prefetch --retry-pages; done ;;
             report) for d in $DEPTS; do python3 -I pipeline/run.py --report --dept "$d"; done ;;
-            *) for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90; done
+            *) if [ -z "$DEPT_IN" ]; then  # 大城市本身（里昂/马赛/尼斯/蒙彼利埃/里尔，无路边开放数据）先处理，仅 5 个市镇，不挤占法兰西岛额度
+                 python3 -I pipeline/run.py --cities "${CITIES_VAR:-69123,13055,06088,34172,59350}" --limit 5 --max-minutes 20
+               fi
+               for d in $DEPTS; do python3 -I pipeline/run.py --dept "$d" --limit "$LIMIT" --max-minutes 90; done
                if [ -z "$DEPT_IN" ]; then  # 每日例行：额度用完后，用不耗额度的预抓取为后面的省份备好文档（每省最多 25 分钟）
                  for d in 93 95 78 91 77; do python3 -I pipeline/run.py --dept "$d" --limit 60 --max-minutes 12 --prefetch; done
                fi ;;

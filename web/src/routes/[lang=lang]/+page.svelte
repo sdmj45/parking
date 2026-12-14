@@ -174,7 +174,7 @@
 	{#if lsel}
 		{@const f = lsel.f}
 		{@const fee = f.f === 'paid' ? 'paid' : f.f === 'free' ? 'free' : 'unknown'}
-		{@const SRC = { paris: 'Ville de Paris · opendata.paris.fr', saemes: 'Saemes · opendata.saemes.fr', versailles: 'CA Versailles Grand Parc · data.gouv.fr', argenteuil: 'Ville d\'Argenteuil · data.gouv.fr', antony: 'Ville d\'Antony · ville-antony.fr' } as Record<string, string>}
+		{@const SRC = { paris: 'Ville de Paris · opendata.paris.fr', saemes: 'Saemes · opendata.saemes.fr', versailles: 'CA Versailles Grand Parc · data.gouv.fr', argenteuil: 'Ville d\'Argenteuil · data.gouv.fr', antony: 'Ville d\'Antony · ville-antony.fr', tls: 'Toulouse Métropole · data.toulouse-metropole.fr', str: 'Eurométropole de Strasbourg · data.strasbourg.eu', nan: 'Nantes Métropole · data.nantesmetropole.fr', ren: 'Rennes Métropole · data.rennesmetropole.fr', bdx: 'Bordeaux Métropole · opendata.bordeaux-metropole.fr' } as Record<string, string>}
 		{@const src = f.o === 'pipeline' ? String(f.sn ?? 'sources officielles') : (SRC[String(f.o)] ?? 'OpenStreetMap (ODbL)')}
 		{@const pl = f.o === 'pipeline' && !f.i}
 		{@const zc = lsel.layer === 'street' && !f.f && !f.i && f.o !== 'paris' && f.o !== 'pipeline' ? zonesAt(zonesData, f.x, f.y) : null}
