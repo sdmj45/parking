@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """把大城市（图卢兹、斯特拉斯堡、南特、雷恩、波尔多）官方开放数据里的路边收费/免费/蓝区并入"路边停车"图层。
-用法: python3 -I scripts/build_city_streets.py      （必须在 build_osm_street.py 之后运行；可重复运行）
+用法: python3 -I scripts/build_city_streets.py [--restore <旧 street 目录>]      （必须在 build_osm_street.py 之后运行；可重复运行）
   ZONE_CACHE=<目录> 可指向预下载的 geojson（文件名见 SOURCES）。
 只采用数据里明确写出的状态；价格数据集没有就不写价格（卡片显示来源，价格"待核实"）。详见 docs/data-sources.md「大城市路边数据」。"""
 import json, math, os, sys, urllib.parse
@@ -81,8 +81,20 @@ def build():
     out["bdx"] += line_recs("bdx", load("bdx_payant.geojson"), lambda p: {"f": "paid", "z": p.get("zonage")})
     return out
 
-def main():
-    new = build()
+def load_prev(prev_dir):
+    """从旧的 street 目录取出本脚本上次写入的记录（下载失败时沿用，避免城市图层在当周消失）"""
+    out = defaultdict(list)
+    for fn in os.listdir(prev_dir):
+        if not fn.endswith(".json"): continue
+        for f in json.load(open(os.path.join(prev_dir, fn), encoding="utf-8")):
+            if f.get("o") in SRC_IDS: out[f["o"]].append(f)
+    return out
+
+def main(prev_dir=None):
+    if prev_dir:  # --restore <旧 street 目录>
+        new = load_prev(prev_dir); print("沿用上次的城市记录：" + "，".join(f"{k} {len(v)}" for k, v in new.items()))
+    else:
+        new = build()
     for s, fs in new.items(): print(f"{s}: {len(fs)} 条")
     d = os.path.join(z.OUT, "street"); os.makedirs(d, exist_ok=True)
     cells = defaultdict(list)
@@ -104,4 +116,4 @@ def main():
     print(f"street 图层共 {total} 条")
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--restore" else None)

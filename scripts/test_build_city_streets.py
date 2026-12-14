@@ -18,6 +18,11 @@ class T(unittest.TestCase):
     def test_polygons(self):
         out = c.poly_recs("nan", [feat({"secteur": "Rouge"}, POLY), feat({"secteur": "Bleue"}, POLY)], lambda p: {"f": "paid", "z": "zone rouge"} if p["secteur"] == "Rouge" else None)
         self.assertEqual(len(out), 1); self.assertIn("pg", out[0])
+    def test_restore_keeps_only_city_records(self):
+        with tempfile.TemporaryDirectory() as d:
+            json.dump([{"id": "a", "o": "tls"}, {"id": "b", "o": "saemes"}], open(f"{d}/1_2.json", "w"))
+            r = c.load_prev(d)
+        self.assertEqual(list(r), ["tls"])
     def test_sources_registered(self):
         self.assertEqual(set(c.EV), set(c.SRC_IDS))
 
