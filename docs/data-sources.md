@@ -158,3 +158,14 @@ Saemes 给出了完整的收费区面 → 市镇边界（geo.api.gouv.fr 轮廓�
 - 结果（OSM 2026-11-29，本地用 OSM API 分块路网）：画出 238 段（付费 56、免费 19、待核实 163）、推断 564 段（约 80 km）；"Rue de la Station" 被推断为"可能免费"。令里有 6 条街在 OSM 找不到（Contre allée du Général de Gaulle、Place Auguste Mounié、Place Firmin Gémier、Place René Cassin、Rue Henri Lasson（OSM 为步行街，被跳过）、Rue d'Alembert（OSM 为 Avenue））。
 - 每周更新：`update-osm.yml` 的 roads 导出新增 `access` 标签；市长令逐街数据不再由该脚本读取，改由 D1 在构建时并入。
 - 局限：令发布于 2024-10；之后若修订需重新转录。时段文字为法语原文；未核对现场标志。
+
+## 大城市路边数据（`scripts/build_city_streets.py`，2026-12-14）
+每周 `update-osm.yml` 在 `build_zone_streets.py` 之后运行；记录前缀 `zn-tls|str|nan|ren|bdx-`，来源字段 `o`。均为 Opendatasoft `exports/geojson`，只采用数据里明确写出的状态，**没有价格的不写价格**。
+| 城市 | 数据集 | 采用内容 | 许可 |
+|---|---|---|---|
+| 图卢兹 | data.toulouse-metropole.fr `stationnement-sur-voierie`（`payant='T'`） | 2994 段收费路段，附 `reglementation` 原文（居民/时段） | Licence Ouverte v2.0 |
+| 斯特拉斯堡 | data.strasbourg.eu `stationnement-payant`、`vo_st_stationmnt_vehi` | 19 个收费区（含价格文本）；明确 `gratuit` 与 `zone bleue` 路段（约 1.5 万条） | Licence Ouverte |
+| 南特 | data.nantesmetropole.fr `244400404_stationnement-nantes-zones` | 仅 Rouge/Jaune 区面（54 个）；Bleue/Piétonne 语义不明，未用；无价格 | Licence Ouverte |
+| 雷恩 | data.rennesmetropole.fr `stationnement_payant_rennes`、`stationnement_duree_limitee` | 收费线（Verte/Rouge，429 条）+ 蓝区限时免费（含时长）；无价格；Arrêt minute 不收 | ODbL 1.0（需署名） |
+| 波尔多 | opendata.bordeaux-metropole.fr `bor_sigstapayant` | 1117 段收费线，仅"Zone unique"，无价格（价格表只覆盖停车场库） | Licence Ouverte |
+里昂（WFS 可达但无路边收费层）、马赛、尼斯、蒙彼利埃、里尔：未找到可用的路边开放数据，改走规则流水线（`pipeline/run.py --cities`，INSEE 69123/13055/06088/34172/59350，仓库变量 `PIPELINE_CITIES` 可覆盖，每日先于省份处理，仅 5 个市镇）。

@@ -162,12 +162,14 @@ def report(st, dept=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dept"); ap.add_argument("--limit", type=int, default=30); ap.add_argument("--max-minutes", type=float, default=100); ap.add_argument("--only"); ap.add_argument("--report", action="store_true"); ap.add_argument("--retry-manual", action="store_true"); ap.add_argument("--prefetch", action="store_true"); ap.add_argument("--retry-pages", action="store_true")
+    ap.add_argument("--dept"); ap.add_argument("--limit", type=int, default=30); ap.add_argument("--max-minutes", type=float, default=100); ap.add_argument("--only"); ap.add_argument("--cities", help="逗号分隔的 INSEE：只处理这些市镇（先入库）"); ap.add_argument("--report", action="store_true"); ap.add_argument("--retry-manual", action="store_true"); ap.add_argument("--prefetch", action="store_true"); ap.add_argument("--retry-pages", action="store_true")
     a = ap.parse_args()
     global PREFETCH; PREFETCH = a.prefetch
     if not cf.configured(): print("缺少 Cloudflare 凭据，已跳过。"); return 0
     st = cf.Store()
     if a.report: report(st, a.dept); return 0
+    cities = [x for x in (a.cities or "").split(",") if x.strip()]
+    if cities: print(f"指定市镇 {len(cities)} 个入库：{communes.load_communes(st, cities)}")
     if a.dept: print(f"市镇名单 {a.dept}：{communes.load_dept(st, a.dept)} 个")
     st.query("UPDATE communes SET status='pending', attempts=0 WHERE status='published' AND next_review_at IS NOT NULL AND next_review_at < ?", (now(),))  # 定期复查
     if a.retry_pages: st.query("UPDATE communes SET status='pending', attempts=0, manual_reason=NULL WHERE status='manual' AND manual_reason IN ('no_pages','unreadable','blocked')" + (" AND dept=?" if a.dept else ""), (a.dept,) if a.dept else ())  # 只重置“没找到页面/读不出来”的市镇，供改进发现逻辑后重抓
@@ -175,8 +177,8 @@ def main():
     have = {m for m, k in (("groq", "GROQ_API_KEY"), ("groq2", "GROQ_API_KEY"), ("cfai", "CLOUDFLARE_API_TOKEN"), ("cerebras", "CEREBRAS_API_KEY"), ("github", "GITHUB_MODELS_TOKEN"), ("gemini", "GEMINI_API_KEY")) if os.environ.get(k)}
     if len(have) < 2: print("可用的模型提供商不足两个（需要 GROQ_API_KEY、GITHUB_MODELS_TOKEN、GEMINI_API_KEY 中至少两个）；只做市镇名单入库，其余跳过。"); report(st, a.dept); return 0
     llm = LLM(st); llm.have = have; t0 = time.time(); done = 0; started = now(); fails = 0; last_tag = None
-    q = "SELECT * FROM communes WHERE status IN ('pending','discovered','fetched') AND attempts < ?" + (" AND dept=?" if a.dept else "") + (" AND insee=?" if a.only else "") + " ORDER BY (status='fetched') DESC, (status='discovered') DESC, insee"
-    params = (MAX_TRIES,) + ((a.dept,) if a.dept else ()) + ((a.only,) if a.only else ())
+    q = "SELECT * FROM communes WHERE status IN ('pending','discovered','fetched') AND attempts < ?" + (" AND dept=?" if a.dept else "") + (" AND insee=?" if a.only else "") + (" AND insee IN (%s)" % ",".join("?" * len(cities)) if cities else "") + " ORDER BY (status='fetched') DESC, (status='discovered') DESC, insee"
+    params = (MAX_TRIES,) + ((a.dept,) if a.dept else ()) + ((a.only,) if a.only else ()) + tuple(cities)
     for c in st.query(q, params):
         if done >= a.limit or time.time() - t0 > a.max_minutes * 60: break
         try:
