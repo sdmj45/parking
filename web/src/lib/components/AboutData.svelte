@@ -33,6 +33,8 @@
 		}
 	}[lang]);
 	const home = $derived(lang === 'zh' ? 'zh-Hans' : lang);
+	// SITE_URL ends in /parking; the home page and Cards live at the domain root.
+	const root = new URL(SITE_URL).origin;
 </script>
 
 <details class="about" id="about">
@@ -40,7 +42,7 @@
 	<p>{L.a}</p>
 	<p>{L.b}</p>
 	<p>{L.c}</p>
-	<p>{L.more} : <a href="{SITE_URL}/{home}/">Couyaya</a> · <a href="{SITE_URL}/cards/">{L.cards}</a> · <a href="https://learn.couyaya.com/decouvrir">Couyaya Learn</a></p>
+	<p>{L.more} : <a href="{root}/{home}/">Couyaya</a> · <a href="{root}/cards/">{L.cards}</a> · <a href="https://learn.couyaya.com/decouvrir">Couyaya Learn</a></p>
 </details>
 
 <style>
