@@ -13,6 +13,7 @@
 	import { t, type Lang, toLang, SLUG } from '$lib/i18n';
 	import DestinationSearch from '$lib/components/DestinationSearch.svelte';
 	import Legend from '$lib/components/Legend.svelte';
+	import AboutData from '$lib/components/AboutData.svelte';
 	import PlaceCard from '$lib/components/PlaceCard.svelte';
 	import { distM } from '$lib/destination';
 	import { navUrl } from '$lib/nav';
@@ -22,6 +23,7 @@
 	import { streetLabel } from '$lib/streetLabels';
 	import { LAYERS, LAYER_COLOR, LAYER_MIN_ZOOM, type LayerName, type LayerFeature, type CommuneZones, loadZones, zonesAt } from '$lib/layers';
 
+	let { data } = $props();
 	const lang = $derived(toLang(page.params.lang));
 	const types = ['garage', 'park_ride', 'mall', 'supermarket', 'municipal', 'other'];
 	// 地图（maplibre 约 200 KB+）延后到首屏绘制之后再加载，改善 LCP/TBT
@@ -226,6 +228,7 @@
 			</div>
 		</DestinationSearch></div>
 	</div>
+	<AboutData {lang} stats={data.about} />
 </div>
 
 <style>
