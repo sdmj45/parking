@@ -42,7 +42,7 @@
 	<p>{L.a}</p>
 	<p>{L.b}</p>
 	<p>{L.c}</p>
-	<p>{L.more} : <a href="{root}/{home}/">Couyaya</a> · <a href="{root}/cards/">{L.cards}</a> · <a href="https://learn.couyaya.com/decouvrir">Couyaya Learn</a></p>
+	<p>{L.more} : <a href="{root}/{home}/">Couyaya</a> · <a href="{root}/cards/">{L.cards}</a> · <a href="https://learn.couyaya.com/decouvrir">Couyaya Learn</a> · <a href="https://learn.couyaya.com/code">Code de la route</a></p>
 </details>
 
 <style>
