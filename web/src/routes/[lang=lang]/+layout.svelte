@@ -35,9 +35,14 @@
 	</nav>
 </header>
 <ReminderScheduler {lang} />
-<main>{@render children()}</main>
+<main>
+	{@render children()}
+	<!-- The map page already has these links in its "about" block. -->
+	{#if rest !== ''}<p class="learn-links"><a href="https://learn.couyaya.com/decouvrir">Couyaya Learn</a> · <a href="https://learn.couyaya.com/code">Code de la route</a></p>{/if}
+</main>
 
 <style>
+	.learn-links { text-align: center; padding: 0 1rem 1.5rem; font-size: .9rem; }
 	:global(body) { display: flex; flex-direction: column; background: var(--cy-bg); }
 	header { z-index: 10; flex: none; }
 	.cy-app-title { text-decoration: none; }
