@@ -175,7 +175,7 @@ jobs:
           npm run build
           # 站点挂在 /parking/ 下：构建产物放进 dist/parking/；旧的 /zh 路径 301 到 /zh-Hans；workers.dev 根路径跳到 /parking/
           rm -rf dist && mkdir -p dist && cp -R build dist/parking
-          printf '%s\n' '/  /parking/  302' '/parking/zh  /parking/zh-Hans  301' '/parking/zh/*  /parking/zh-Hans/:splat  301' > dist/_redirects
+          printf '%s\n' '/  /parking/fr  301' '/parking  /parking/fr  301' '/parking/  /parking/fr  301' '/parking/zh  /parking/zh-Hans  301' '/parking/zh/*  /parking/zh-Hans/:splat  301' > dist/_redirects
           cp _headers dist/_headers
 
       - name: Verify layers in build output (admin overrides)
